@@ -66,7 +66,7 @@ export function Logo({ size = 20, mark = false, style }: { size?: number; mark?:
     >
       <LogoMark height={size * 2} />
       {!mark && (
-        <T style={{ fontFamily: font.displayItalic, fontSize: size, lineHeight: size * 1.2, letterSpacing: -size * 0.03 }} maxFontSizeMultiplier={1} importantForAccessibility="no" accessibilityElementsHidden>
+        <T style={{ fontFamily: font.displayItalic, fontSize: size, lineHeight: size * 1.2, letterSpacing: -size * 0.03 }} maxFontSizeMultiplier={1} importantForAccessibility="no" accessibilityElementsHidden selectable={false}>
           pinkilock
         </T>
       )}
