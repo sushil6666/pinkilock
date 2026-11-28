@@ -166,9 +166,21 @@ Font scaling is allowed up to 1.3x (`maxFontSizeMultiplier`) so layouts hold on 
 - **Landing**: the same first screen in a window 960 or wider, as the website's front page, using
   the whole window (no side hairlines); text columns stop at `wideMax` (1200). A top bar with the
   logo in the middle and Sign in and Start on the right, the hero (pinkies left, words and Start right), then sections for
-  how it works, the rules (cards beside the padlock), micro-date ideas, places, questions, and a
-  closing Start. Sections are a pink `label` over a `display` title; cards are `surface` with a
-  `line` border; places are a pink left rule. Only tokens, so a theme change carries over.
+  how it works, the rules (cards beside the padlock), micro-date ideas, places, Cosmic match (D131),
+  questions, and a close. Sections are a pink `label` over a `display` title; cards are `surface`
+  with a `line` border; places are a pink left rule. Only tokens, so a theme change carries over.
+  - **Cosmic match** (D131): a `surface` panel with a `goldDeep` border: a gold moon eyebrow, the
+    title in the display italic, three gold-icon points (private, no caste or remedies, never
+    changes Discover), and a made-up example card (`surfaceHi`): "You and your match", 26 in
+    `mega` gold "of 36", the tradition band in pink, three of the eight parts as gold bars, the
+    numbers. Labelled "Example" and "For fun and tradition"; it never promises a soulmate.
+  - **The close** (D131): "Pinky promise?" left-aligned with Start, and a QR code (`QrCode`: `bg`
+    squares on a `text` cream card, dark on light so every camera reads it, no black) that opens
+    the site on a phone; the big tilted pinkies (`LogoMark`) on the right.
+  - **The end** (D131): the footer links, then "pinkilock" in the logo's italic, `gold`, sized so it
+    spans the window edge to edge (0.24 of the window width) and cut off by the bottom of the page.
+    A picture of the name, hidden from screen readers. The logo's wordmark cannot be text-selected
+    (no blue selection box).
 - **Tab bar**: 4 tabs, icon over label, active is pink with a 3px bar above the icon; counts sit in
   a pink pill. On desktop it is a menu down the left (`sideNav`, 232): icon beside label, the
   active tab on `surface` with a pink bar at its left edge, counts in a pink pill.

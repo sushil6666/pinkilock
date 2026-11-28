@@ -5,15 +5,19 @@
  *
  * Every claim on it is something the app really does (see `src/domain`): contacts locked until a
  * kept promise, both people checking in, the kept and flaked counts beside the score, block and
- * report, doubles with a friend (D070), adults only. Do not add one it does not do.
+ * report, doubles with a friend (D070), Cosmic match for matches who turn it on (D129), adults only.
+ * Do not add one it does not do.
  */
+import { Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { KOOTA_MAX, scoreBand, type Koota } from '@/domain/cosmic';
 import { IDEAS } from '@/domain/ideas';
 import { VENUES, type Venue } from '@/domain/venues';
 import { webOnly } from '@/lib/web';
-import { color, font, radius, space, wideMax } from '@/theme/tokens';
-import { Logo } from './Logo';
+import { color, font, gutter, radius, space, wideMax } from '@/theme/tokens';
+import { Logo, LogoMark } from './Logo';
+import { QrCode } from './QrCode';
 import { LanguagePicker } from './LanguagePicker';
 import { Loop } from './Loop';
 import { NightSky } from './NightSky';
@@ -59,12 +63,22 @@ function rows<X>(list: readonly X[], n: number): X[][] {
   return out;
 }
 
+/** The made-up couple on the cosmic example card: a total out of 36, three of the eight parts, and two numbers. */
+const COSMIC_SAMPLE = { score: 26, parts: [['maitri', 4], ['bhakoot', 7], ['nadi', 6]] as [Koota, number][], numbers: [3, 6] };
+
+/** Font size per pixel of window width at which the italic wordmark fills the width. */
+const GIANT_PER_WIDTH = 0.24;
+
 export function Landing({ onStart }: { onStart: () => void }) {
   const { width } = useWindowDimensions();
   const ideaCols = width >= 1100 ? 4 : 3;
   // Below this the hero's right column is too narrow for the big headline on three lines.
   const roomy = width >= 1200;
   const ideas = IDEAS.slice(0, ideaCols * 2);
+  // The closing wordmark's letter size: "pinkilock" then spans the window from edge to edge.
+  const giant = Math.round(width * GIANT_PER_WIDTH);
+  // The code opens this same site on a phone; a store link replaces it once the app is listed.
+  const siteLink = typeof window !== 'undefined' && window.location ? `${window.location.origin}/` : '';
   const signIn = () => router.push({ pathname: '/account/sign-in', params: { mode: 'sign_in' } });
 
   return (
@@ -183,6 +197,47 @@ export function Landing({ onStart }: { onStart: () => void }) {
           </View>
         </Section>
 
+        {/* Cosmic match (D129), shown off: the Moon-sign score out of 36 and the numerology number, on
+            a made-up example card. For fun and tradition; it never changes who you see. */}
+        <View style={styles.cosmic} {...webOnly({ role: 'region' as const, 'aria-label': t('cosmic.eyebrow') })}>
+          <View style={styles.cosmicWords}>
+            <View style={styles.cosmicEyebrow}>
+              <Feather name="moon" size={16} color={color.gold} />
+              <T v="label" c={color.gold}>{t('cosmic.eyebrow')}</T>
+            </View>
+            <T v="mega" style={[roomy ? styles.headline : styles.headlineTight, styles.accent]} accessibilityRole="header">{t('cosmic.title')}</T>
+            <T v="heading" c={color.textDim}>{t('landing.cosmicBody')}</T>
+            {(['cosmicPrivate', 'cosmicNever', 'cosmicDiscover'] as const).map((k) => (
+              <View key={k} style={styles.cosmicPoint}>
+                <Feather name={k === 'cosmicPrivate' ? 'lock' : k === 'cosmicNever' ? 'shield' : 'compass'} size={18} color={color.gold} />
+                <T c={color.text} style={{ flex: 1 }}>{t(`landing.${k}`)}</T>
+              </View>
+            ))}
+          </View>
+          <View style={styles.cosmicCard}>
+            <View style={styles.cosmicCardTop}>
+              <T v="label" c={color.textMute}>{t('landing.cosmicExample')}</T>
+              <View style={styles.cosmicPill}><T v="label" c={color.gold}>{t('cosmic.fun')}</T></View>
+            </View>
+            <T v="title">{t('landing.cosmicYouAnd')}</T>
+            <View style={styles.cosmicScore}>
+              <T v="mega" c={color.gold}>{COSMIC_SAMPLE.score}</T>
+              <T v="heading" c={color.textDim}>{t('landing.cosmicOutOf')}</T>
+            </View>
+            <T v="bodyBold" c={color.pink}>{t(`cosmic.bands.${scoreBand(COSMIC_SAMPLE.score)}`)}</T>
+            {COSMIC_SAMPLE.parts.map(([k, got]) => (
+              <View key={k} style={{ gap: space.xs }}>
+                <View style={styles.cosmicPartRow}>
+                  <T v="caption" c={color.text} style={{ flex: 1 }}>{t(`cosmic.kootas.${k}`)}</T>
+                  <T v="caption" c={color.textDim}>{t('landing.cosmicPart', { got, max: KOOTA_MAX[k] })}</T>
+                </View>
+                <View style={styles.cosmicBar}><View style={[styles.cosmicFill, { width: `${(got / KOOTA_MAX[k]) * 100}%` }]} /></View>
+              </View>
+            ))}
+            <T v="caption" c={color.textDim}>{t('cosmic.numbersLine', { mine: COSMIC_SAMPLE.numbers[0], theirs: COSMIC_SAMPLE.numbers[1] })}</T>
+          </View>
+        </View>
+
         <Section eyebrow={t('landing.faqEyebrow')} title={t('landing.faqTitle')}>
           <View style={{ gap: space.x4 }}>
             {rows(FAQ, 2).map((row, r) => (
@@ -198,20 +253,41 @@ export function Landing({ onStart }: { onStart: () => void }) {
           </View>
         </Section>
 
+        {/* The close: the ask and a code to open the site on a phone on the left, the big mark on the right. */}
         <View style={styles.final}>
-          <T v="mega" style={styles.headline} center accessibilityRole="header">{t('landing.finalTitle')}</T>
-          <T v="heading" c={color.textDim} center>{t('landing.finalBody')}</T>
-          <Button label={t('landing.start')} icon="arrow-right" onPress={onStart} style={{ minWidth: 260, alignSelf: 'center' }} />
+          <View style={styles.finalWords}>
+            <T v="mega" style={styles.headline} accessibilityRole="header">{t('landing.finalTitle')}</T>
+            <T v="heading" c={color.textDim}>{t('landing.finalBody')}</T>
+            <Button label={t('landing.start')} icon="arrow-right" onPress={onStart} style={{ minWidth: 260, alignSelf: 'flex-start' }} />
+            {siteLink ? (
+              <View style={styles.scan}>
+                <QrCode value={siteLink} size={148} label={t('landing.qrSpoken')} />
+                <T v="bodyBold" c={color.text} style={{ flex: 1, maxWidth: 260 }}>{t('landing.scan')}</T>
+              </View>
+            ) : null}
+          </View>
+          <View style={styles.finalMark} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <LogoMark height={roomy ? 300 : 220} />
+          </View>
         </View>
 
         <View style={styles.footer} {...webOnly({ role: 'contentinfo' as const })}>
-          <Logo size={14} />
-          <View style={styles.navRight}>
+          <View style={styles.footerLinks}>
             <Button kind="quiet" label={t('landing.terms')} onPress={() => router.push('/legal/terms')} />
             <Button kind="quiet" label={t('landing.privacy')} onPress={() => router.push('/legal/privacy')} />
             <Button kind="quiet" label={t('landing.safety')} onPress={() => router.push('/safety')} />
           </View>
         </View>
+      </View>
+
+      {/* The page ends on the name, edge to edge: the logo's italic wordmark in moonlight gold, so
+          big the bottom edge of the window cuts it off. A picture of the name, so screen readers skip it. */}
+      <View style={[styles.giant, { height: Math.round(giant * 0.86), marginHorizontal: -gutter, marginTop: -space.x5, marginBottom: -space.lg }]}
+        importantForAccessibility="no-hide-descendants" accessibilityElementsHidden {...webOnly({ 'aria-hidden': true })}>
+        <T selectable={false} maxFontSizeMultiplier={1}
+          style={{ fontFamily: font.displayItalic, fontSize: giant, lineHeight: Math.round(giant * 1.25), marginTop: -Math.round(giant * 0.16), letterSpacing: -giant * 0.045, color: color.gold, textAlign: 'center' }}>
+          pinkilock
+        </T>
       </View>
     </View>
   );
@@ -238,6 +314,22 @@ const styles = StyleSheet.create({
   accent: { fontFamily: font.displayItalic },
   place: { flex: 1, gap: space.xs, borderLeftWidth: 3, borderLeftColor: color.pink, paddingLeft: space.md, paddingVertical: space.sm },
   emoji: { fontSize: 28, lineHeight: 34 },
-  final: { gap: space.xl, alignItems: 'center', paddingVertical: space.x4, borderTopWidth: 1, borderTopColor: color.line },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.line, paddingTop: space.md, paddingBottom: space.x4 },
+  cosmic: { flexDirection: 'row', alignItems: 'center', gap: space.x5, padding: space.x4, backgroundColor: color.surface, borderWidth: 1, borderColor: color.goldDeep, borderRadius: radius.card },
+  cosmicWords: { flex: 1.2, gap: space.lg },
+  cosmicEyebrow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  cosmicPoint: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
+  cosmicCard: { flex: 1, maxWidth: 400, gap: space.md, padding: space.xl, backgroundColor: color.surfaceHi, borderWidth: 1, borderColor: color.line, borderRadius: radius.card },
+  cosmicCardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  cosmicPill: { borderWidth: 1, borderColor: color.gold, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
+  cosmicScore: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm },
+  cosmicPartRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  cosmicBar: { height: 6, borderRadius: radius.pill, backgroundColor: color.line, overflow: 'hidden' },
+  cosmicFill: { height: 6, borderRadius: radius.pill, backgroundColor: color.gold },
+  final: { flexDirection: 'row', alignItems: 'center', gap: space.x5, paddingVertical: space.x4, borderTopWidth: 1, borderTopColor: color.line },
+  finalWords: { flex: 1, gap: space.xl, alignItems: 'flex-start' },
+  finalMark: { flex: 0.8, alignItems: 'center', justifyContent: 'center' },
+  scan: { flexDirection: 'row', alignItems: 'center', gap: space.xl, marginTop: space.lg },
+  footer: { alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.line, paddingTop: space.md },
+  footerLinks: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: space.md },
+  giant: { overflow: 'hidden', alignItems: 'center', justifyContent: 'flex-start' },
 });

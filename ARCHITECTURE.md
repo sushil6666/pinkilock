@@ -952,7 +952,8 @@ a query filter. None of this is a defence on its own: every rule that matters is
   the column, so nothing changes there. No screen sets its own width. The one exception is the
   first screen: in a window 960 or wider onboarding asks `Screen` for `wide` and shows the
   website's front page (`src/components/Landing.tsx`) across the whole window, with no hairlines and
-  its text kept to `wideMax` (1200); narrower, it shows
+  its text kept to `wideMax` (1200), ending on a QR code to open it on a phone and the name edge to
+  edge (D131); narrower, it shows
   the one-column `Welcome`. Start on either goes into the same sign-up steps.
 - **Desktop**: in a browser window 960 or wider (`src/lib/desktop.ts`, `useDesktop`) the app has
   a desktop layout instead of the column: the tab bar is a side menu (`tabBarPosition: 'left'`),

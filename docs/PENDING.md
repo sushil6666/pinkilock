@@ -38,7 +38,8 @@ merge, **Supabase deploy** and **Web deploy** run on their own; check they go gr
 - [x] **#113** Festive packs for Christmas and New Year (D128). Merged 2026-11-28.
 - [x] **#114** Cosmic match (D129). Merged 2026-11-28.
 - [x] **#115** Reviewer polish (no new features). Merged 2026-11-28.
-- [ ] **#116** Reviewer polish, part 2: the leftovers from section 15. Next.
+- [x] **#116** Reviewer polish, part 2. Merged 2026-11-28.
+- [ ] **Website ending** (D131): big italic wordmark, QR close, Cosmic match section. Next.
 
 New PRs from Claude threads get added here.
 
@@ -260,7 +261,8 @@ Found in the reviewer pass of 2026-11-28. All but one were done in the follow-up
       added. Left as it is until you decide, because it is consent wording.
 
 ## 16. Optional
-
+- [ ] When the app is in the Play Store, point the QR code at the end of the website at the store
+      page instead of the site (`siteLink` in `src/components/Landing.tsx`, D131). Code.
 - [ ] Buy pinkilock.in and redirect it to pinkilock.com (Cloudflare, a redirect rule).
 - [ ] GitHub secret `EXPO_ACCESS_TOKEN` (not set today): turns on Expo's extra push security.
       Can be the same token as `EXPO_TOKEN`; then run Supabase deploy.
