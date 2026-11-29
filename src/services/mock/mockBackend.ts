@@ -43,6 +43,7 @@ import { venuesFor } from '../../domain/venues';
 import type { CityEvent } from '../../domain/weekly';
 import { trustScore } from '../../domain/trust';
 import type { CityStanding } from '../../domain/streaks';
+import { cardOf, checkRoots, rootsScore, type MyRoots } from '../../domain/roots';
 import { checkBirth, gunaScore, kootas, lifePath, moonAtBirth, type Cosmic } from '../../domain/cosmic';
 import { REPORT_REASONS as EXPERT_REPORT_REASONS, checkApply, type ExpertApplication, type ExpertTip } from '../../domain/experts';
 import { CHECKIN_NOTE_MAX, REMINDER_HOURS, checkCheckin, type Checkin, type Checkins } from '../../domain/checkin';
@@ -123,6 +124,8 @@ interface Db {
   /** My request to join as an expert, and the experts I reported. */
   expertApplication?: ExpertApplication | null;
   expertReports?: Record<string, string>;
+  /** Roots (D132): mine and my Discover preferences, once added. */
+  roots?: MyRoots | null;
   /** Cosmic match (D129): my birth details while on. */
   cosmic?: { date: string; time: string | null } | null;
   /** Couple mode (D120), asked or on. */
@@ -268,7 +271,15 @@ export function createMockBackend(options: { captcha?: () => Promise<string | un
     profiles: d.profiles.filter((p) => !isBlocked(d, p.id)),
     invites: d.invites.filter((i) => !rules.peopleOf(i).some((id) => isBlocked(d, id))),
   });
-  const snapshot = (d: Db): Snapshot => ({ me: d.me, myContact: d.myContact, ...visible(d), passedIds: d.passedIds, duoId: d.duoId ?? null });
+  // As discover(): Pink Gold members first, then shared roots (D132), each in the seeded order.
+  const ordered = (d: Db, list: Profile[]): Profile[] => {
+    const score = (p: Profile) => (p.pinkGold ? 100 : 0) + (d.roots ? rootsScore(d.me?.roots, d.roots.prefs, p.roots) : 0);
+    return list.map((p, i) => ({ p, i })).sort((a, b) => score(b.p) - score(a.p) || a.i - b.i).map((x) => x.p);
+  };
+  const snapshot = (d: Db): Snapshot => {
+    const v = visible(d);
+    return { me: d.me, myContact: d.myContact, ...v, profiles: ordered(d, v.profiles), passedIds: d.passedIds, duoId: d.duoId ?? null, myRoots: d.roots ?? null };
+  };
   const emit = (changes: Changes, notice?: Notice) => listeners.forEach((l) => l({ changes, notice }));
   const nameOf = (d: Db, id: string) => d.profiles.find((p) => p.id === id)?.name ?? t('ask.they');
 
@@ -826,9 +837,13 @@ export function createMockBackend(options: { captcha?: () => Promise<string | un
       if (!openCities().some((c) => c.name === city)) fail('PL076');
       checkProfile(input, city);
       const handle = checkContact(input.contactKind, input.contactHandle, cityCountry(city));
+      // Roots (D132) are saved right after the card, with their own consent, as save_roots.
+      if (input.roots) checkRoots(input.roots, true);
       const d = await load();
       await wait(LATENCY);
       d.me = seedFor(d, input);
+      d.roots = input.roots ?? null;
+      d.me.roots = input.roots ? cardOf(input.roots) : null;
       d.profiles = d.profiles.map((p, i) => inCity(p, city, i));
       d.myContact = { kind: input.contactKind, handle, verified: false };
       d.invites = seedInvites(Date.now());
@@ -863,6 +878,17 @@ export function createMockBackend(options: { captcha?: () => Promise<string | un
           d.myContact = { kind: contactKind, handle, verified: same ? !!d.myContact?.verified : false };
         }
         return { me: d.me, myContact: d.myContact ?? undefined };
+      }),
+
+    // Roots (D132), as save_roots in supabase/migrations/20261129000001_roots.sql.
+    saveRoots: (roots, agreed) =>
+      mutate((d) => {
+        if (!d.me) fail('PL002');
+        checkRoots(roots, agreed);
+        const mine = { ...roots, hometown: roots.hometown?.trim() || null };
+        d.roots = mine;
+        d.me = { ...d.me, roots: cardOf(mine) };
+        return { me: d.me, myRoots: mine };
       }),
 
     // Links work inside this phone only: there is no one else to open them.

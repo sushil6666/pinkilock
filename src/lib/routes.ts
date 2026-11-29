@@ -39,6 +39,7 @@ const TITLES: Record<string, Key | null> = {
   experts: 'titles.experts',
   'experts/join': 'titles.expertsJoin',
   cosmic: 'titles.cosmic',
+  roots: 'titles.roots',
   spicy: 'titles.spicy',
   wallet: 'titles.wallet',
   'pink-gold': 'titles.pinkGold',

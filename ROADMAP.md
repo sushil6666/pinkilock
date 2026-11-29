@@ -133,6 +133,10 @@ someone, and delete their account, on both platforms, against the production pro
   Couple mode, only on their days. Next: more festivals (Valentine's Day, Holi, Diwali), and Cosmic match.
 - [x] **Cosmic match** (D129): opt-in Moon-sign match (36 gunas) and numerology numbers with people
   you matched with, for fun and tradition, private birth details, never in Discover or a Trust Score.
+- [x] **Roots** (D132): religion (required), community from a list or "Prefer not to say",
+  languages I speak, home state and hometown, on the card with a "You both speak ..." chip, and
+  Discover choices (Anyone, First, Only) for religion, community and language. Needs the lawyer's
+  consent wording (O24) before launch. Next: turn on `require_roots` once the new app build is out.
 
 - [x] **Spicy mode** (D103): an opt-in for two adults, off by default, with the safety rules, 18+
   and rules yeses, boundaries from a list, and from day one, with a yes from both, a hand-off to

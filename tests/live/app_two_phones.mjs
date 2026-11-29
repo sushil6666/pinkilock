@@ -80,6 +80,10 @@ async function onboard(browser, who) {
   await page.getByLabel('Your area').fill('Bandra');
   await page.getByRole('button', { name: 'Bandra West', exact: true }).click();
   await btn(page, 'Next').click();
+  // Roots (D132): religion is needed, and its own consent.
+  await page.getByRole('button', { name: /^Hindu/ }).click();
+  await page.getByRole('button', { name: /^Pinkilock may use my religion and community/ }).click();
+  await btn(page, 'Next').click();
   for (const idea of ['Boba run', 'Chai and a walk', 'Momo stop']) await page.getByText(idea, { exact: false }).first().click();
   await btn(page, 'Next').click();
   await page.getByLabel('Instagram handle').fill(who.handle);

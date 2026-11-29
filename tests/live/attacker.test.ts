@@ -368,6 +368,15 @@ test('Cosmic match (D129): birth details are private; no score without a match',
   refused(await signedOut.rpc('my_cosmic' as never), 'signed out, there is nothing');
 });
 
+test('Roots (D132): religion and community are read only on a card that may be shown; no typed community', async () => {
+  refused(await raw.schema('private' as 'public').from('roots').select('*'), 'reading anyone\'s religion, community or Discover choices');
+  refused(await raw.rpc('save_roots' as never, { p_religion: 'Hindu', p_community: 'Brahmin', p_languages: ['hi'], p_home_state: null, p_hometown: null,
+    p_pref_religion: 'any', p_pref_community: 'any', p_pref_language: 'any', p_agree: false } as never), 'saving roots without the consent');
+  refused(await raw.rpc('save_roots' as never, { p_religion: 'Hindu', p_community: 'Brahmin gotra Kashyap', p_languages: ['hi'], p_home_state: null, p_hometown: null,
+    p_pref_religion: 'any', p_pref_community: 'any', p_pref_language: 'any', p_agree: true } as never), 'typing a community that is not on the list');
+  refused(await signedOut.rpc('my_roots' as never), 'signed out, there is nothing');
+});
+
 test('Couple mode (D120): only after a match, and only for the two, over the API too', async () => {
   // X and Y never matched: no couple can start, and the tables are in `private`, which PostgREST does not serve.
   refused(await raw.rpc('couple_ask', { p_to: y.id }), 'starting Couple mode with Y without a match');

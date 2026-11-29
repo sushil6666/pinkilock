@@ -134,6 +134,12 @@ Set in SQL (`20261117000011_limits_and_gate.sql`), mirrored in `src/domain/invit
 a day; 20 profile saves a day; 1 kB of props on an `app_open` event. A refusal carries its code
 (`PL025` to `PL028`, `PL041`).
 
+The **roots gate** (`private.config`, key `require_roots`, D132): when on, `discover()` refuses
+(PL256) anyone who has not added their religion. Off by default, so phones on an older build (which
+cannot ask for it) are not locked out. Turn it on once the build with the roots step is the one
+people have: `update private.config set value = 'true' where key = 'require_roots';` in the SQL
+editor of the project (a one-row setting, like the link gate).
+
 The **link gate** (`private.config`, key `require_linked`): when on, sending an ask and putting a
 pinky out need an email or phone linked to the account (`PL068`; the app shows an "Add your email"
 button). Passing on an ask never needs it. The deploy workflow turns it on when a mail sender
