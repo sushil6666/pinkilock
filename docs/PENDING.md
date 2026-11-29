@@ -39,7 +39,8 @@ merge, **Supabase deploy** and **Web deploy** run on their own; check they go gr
 - [x] **#114** Cosmic match (D129). Merged 2026-11-28.
 - [x] **#115** Reviewer polish (no new features). Merged 2026-11-28.
 - [x] **#116** Reviewer polish, part 2. Merged 2026-11-28.
-- [ ] **Website ending** (D131): big italic wordmark, QR close, Cosmic match section. Next.
+- [x] **#117** Website ending (D131): big italic wordmark, QR close, Cosmic match section. Merged 2026-11-28.
+- [ ] **#118** Roots: religion (required), community, languages and home state for matching (D132). Next.
 
 New PRs from Claude threads get added here.
 
