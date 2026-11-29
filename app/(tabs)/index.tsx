@@ -30,6 +30,7 @@ import { Vouches } from '@/components/Vouches';
 import { fmtDistance, t } from '@/i18n';
 import { cardKm } from '@/domain/nearby';
 import { RootsLine, RootsMore } from '@/components/Roots';
+import { DesiLine, DesiMore } from '@/components/Desi';
 import { NO_PREFS, rootsAllow } from '@/domain/roots';
 
 export default function Discover() {
@@ -126,6 +127,7 @@ export default function Discover() {
               <T v="caption" c={color.textDim}>{[person.area, cardKm(me, person) ? fmtDistance(cardKm(me, person)!, me.country) : '', person.pronouns].filter(Boolean).join('  /  ')}</T>
             </View>
             <RootsLine person={person} />
+            <DesiLine person={person} />
           </View>
         </Pressable>
 
@@ -170,6 +172,7 @@ export default function Discover() {
           ) : null}
           <Vouches person={person} />
           <RootsMore person={person} />
+          <DesiMore person={person} />
           {person.vibes.length > 0 && (
             <View style={styles.vibes}>
               {person.vibes.map((v) => <Tag key={v} label={v} tone={me.vibes.includes(v) ? color.gold : color.textDim} />)}

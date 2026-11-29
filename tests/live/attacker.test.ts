@@ -377,6 +377,13 @@ test('Roots (D132): religion and community are read only on a card that may be s
   refused(await signedOut.rpc('my_roots' as never), 'signed out, there is nothing');
 });
 
+test('Desi vibe (D133): tribes and stickers are read only on a card that may be shown; no caste as a sticker', async () => {
+  refused(await raw.schema('private' as 'public').from('desi').select('*'), 'reading anyone\'s tribe, stickers or picks');
+  refused(await raw.rpc('save_desi' as never, { p_stickers: ['brahmin'], p_tribe: null, p_picks: [null, null, null, null, null, null], p_pref_tribe: 'any' } as never), 'saving a caste as a sticker');
+  refused(await raw.rpc('save_desi' as never, { p_stickers: [], p_tribe: 'bania', p_picks: [null, null, null, null, null, null], p_pref_tribe: 'any' } as never), 'saving a caste as a tribe');
+  refused(await signedOut.rpc('my_desi' as never), 'signed out, there is nothing');
+});
+
 test('Couple mode (D120): only after a match, and only for the two, over the API too', async () => {
   // X and Y never matched: no couple can start, and the tables are in `private`, which PostgREST does not serve.
   refused(await raw.rpc('couple_ask', { p_to: y.id }), 'starting Couple mode with Y without a match');

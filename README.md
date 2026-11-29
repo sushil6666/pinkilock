@@ -34,7 +34,10 @@ With no keys set, the app runs on ten made-up people who answer by themselves. A
    languages you speak, with their own consent (D132). Discover cards then show "Hindu · Brahmin ·
    Odisha" and a gold **You both speak Hindi** chip; **Roots and languages** on **Me** adds home state
    and hometown and the **On Discover** choices (Anyone, First or Only for religion, community and
-   language). The vibe step offers tags
+   language). **Your desi vibe** on **Me** (D133) picks a tribe (Bong, Mallu, Gujju, Desi abroad...), up
+   to six vibe stickers (food, festivals, home vibes) and six this-or-that pairs; cards then show the
+   tribe pill, the stickers (shared ones in a gold ring), "Vibe match: 2" and, under More about,
+   "3 of 4 same picks". The vibe step offers tags
    in five groups (Energy, Into, Wild and bold, Flirt style, Old school); pick up to three.
    The plan step lists every option with a one-line summary (the arrow opens what, where, cost and
    why); options local to your city come first, marked "Local to <city>".

@@ -133,6 +133,10 @@ someone, and delete their account, on both platforms, against the production pro
   Couple mode, only on their days. Next: more festivals (Valentine's Day, Holi, Diwali), and Cosmic match.
 - [x] **Cosmic match** (D129): opt-in Moon-sign match (36 gunas) and numerology numbers with people
   you matched with, for fun and tradition, private birth details, never in Discover or a Trust Score.
+- [x] **Desi vibe** (D133): find your people the Gen Z way: a tribe pill (Bong, Mallu, Gujju...),
+  vibe stickers (food, festivals, home vibes) with a gold "Vibe match", and this or that ("3 of 4
+  same picks"). Culture, not caste: it never hides anyone. Next ideas: a slang greeting per
+  language on the shared-language chip, festival meetups per tribe, a "desi vibe" quiz.
 - [x] **Roots** (D132): religion (required), community from a list or "Prefer not to say",
   languages I speak, home state and hometown, on the card with a "You both speak ..." chip, and
   Discover choices (Anyone, First, Only) for religion, community and language. Needs the lawyer's

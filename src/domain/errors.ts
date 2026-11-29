@@ -220,6 +220,10 @@ export const ERRORS = {
   PL254: 'Agree to how Pinkilock uses your religion and community first.',
   PL255: 'That is not a Discover choice.',
   PL256: 'Add your religion on Me first.',
+  PL257: 'Pick up to six stickers from the list.',
+  PL258: 'Pick your tribe from the list, or none.',
+  PL259: 'Answer this or that with one side, or skip it.',
+  PL260: 'That is not a tribe choice.',
 
   PA001: 'Phone sign-in is not switched on yet.',
   PA002: 'Email sign-in is not switched on yet.',

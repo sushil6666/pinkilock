@@ -15,6 +15,7 @@ import { claimKeptReferral } from '../lib/referral';
 import { noteDevice } from '../lib/device';
 import type { Wallet } from '../domain/wallet';
 import type { MyRoots } from '../domain/roots';
+import type { MyDesi } from '../domain/desi';
 
 interface State {
   ready: boolean;
@@ -29,6 +30,9 @@ interface State {
   /** My roots and Discover preferences (D132), or null before I add them. */
   myRoots: MyRoots | null;
   saveRoots(roots: MyRoots, agreed: boolean): Promise<void>;
+  /** My desi vibe (D133), or null before I add it. */
+  myDesi: MyDesi | null;
+  saveDesi(desi: MyDesi): Promise<void>;
   notice: Notice | null;
   /** How I sign in (anonymous until a phone is linked). Loaded by the Me tab. */
   account: Account | null;
@@ -91,6 +95,7 @@ function merge(s: State, c: Changes): Partial<State> {
     passedIds: c.passedIds ?? s.passedIds,
     duoId: c.duoId !== undefined ? c.duoId : s.duoId,
     myRoots: c.myRoots ?? s.myRoots,
+    myDesi: c.myDesi ?? s.myDesi,
   };
 }
 
@@ -98,6 +103,7 @@ const fromSnapshot = (snap: Snapshot): Partial<State> => ({
   me: snap.me, myContact: snap.myContact, profiles: snap.profiles, invites: snap.invites, passedIds: snap.passedIds,
   duoId: snap.duoId ?? null,
   myRoots: snap.myRoots ?? null,
+  myDesi: snap.myDesi ?? null,
 });
 
 let subscribed = false;
@@ -119,6 +125,7 @@ export const useStore = create<State>((set, get) => {
     passedIds: [],
     duoId: null,
     myRoots: null,
+    myDesi: null,
     notice: null,
     account: null,
     wallet: null,
@@ -153,6 +160,9 @@ export const useStore = create<State>((set, get) => {
       void noteDevice(backend);
       // A friend's invite link opened before the profile existed (D109).
       void claimKeptReferral(backend);
+    },
+    async saveDesi(desi) {
+      await apply(backend.saveDesi(desi));
     },
     async saveRoots(roots, agreed) {
       await apply(backend.saveRoots(roots, agreed));

@@ -28,6 +28,7 @@ import { shown } from '@/lib/report';
 import { answersIn } from '@/domain/answers';
 import { Vouches } from '@/components/Vouches';
 import { RootsLine, RootsMore } from '@/components/Roots';
+import { DesiLine, DesiMore } from '@/components/Desi';
 import { fmtDistance, t } from '@/i18n';
 import { cardKm } from '@/domain/nearby';
 
@@ -85,6 +86,7 @@ export default function ProfileScreen() {
           <T v="display" numberOfLines={1} adjustsFontSizeToFit>{t('profile.nameAge', { name: person.name, age: person.age })}</T>
           <T v="caption" c={color.textDim}>{[t('profile.areaCity', { area: person.area, city: person.city }), cardKm(me, person) ? fmtDistance(cardKm(me, person)!, me.country) : '', person.pronouns].filter(Boolean).join('  /  ')}</T>
           <RootsLine person={person} />
+          <DesiLine person={person} />
         </View>
       </View>
       } right={
@@ -119,6 +121,7 @@ export default function ProfileScreen() {
             {answersIn(person.answerMinutes) ? <T v="caption" c={color.textDim}>{answersIn(person.answerMinutes)}</T> : null}
             <Vouches person={person} />
             <RootsMore person={person} />
+            <DesiMore person={person} />
             {person.vibes.length > 0 && <View style={styles.wrap}>{person.vibes.map((v) => <Chip key={v} label={v} />)}</View>}
           </Fold>
         </View>
