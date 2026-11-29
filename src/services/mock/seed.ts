@@ -7,6 +7,7 @@
 import { DAY, HOUR, MIN, expiryFor } from '../../domain/invites';
 import { areasIn } from '../../domain/areas';
 import type { Invite, Profile, Reveal } from '../../domain/types';
+import type { CardRoots } from '../../domain/roots';
 
 export const ME_ID = 'me';
 
@@ -112,8 +113,24 @@ export function inCity(p: Profile, city: string, i: number): Profile {
 /** Made-up Pink Gold members (D115), so the badge shows in the prototype. */
 export const SEED_PINK_GOLD: readonly string[] = ['aanya', 'meher', 'tara'];
 
+/** Made-up roots (D132), so religion, community and shared languages show in the prototype. */
+const r = (religion: string, community: string | null, languages: string[], homeState: string | null, hometown: string | null = null): CardRoots =>
+  ({ religion, community, languages, homeState, hometown });
+export const SEED_ROOTS: Record<string, CardRoots> = {
+  aanya: r('Hindu', 'Brahmin', ['hi', 'mr', 'en'], 'Maharashtra', 'Nashik'),
+  kabir: r('Hindu', 'Bania', ['hi', 'gu', 'en'], 'Gujarat', 'Surat'),
+  ira: r('Spiritual', null, ['en', 'bn'], 'West Bengal'),
+  dev: r('Hindu', 'Karana', ['or', 'hi', 'en'], 'Odisha', 'Cuttack'),
+  zoya: r('Muslim', 'Bohra', ['ur', 'gu', 'en'], 'Maharashtra'),
+  rehan: r('Muslim', null, ['ur', 'hi'], 'Uttar Pradesh', 'Lucknow'),
+  meher: r('Sikh', 'Khatri Sikh', ['pa', 'hi', 'en'], 'Punjab', 'Amritsar'),
+  arjun: r('Hindu', 'Nair', ['ml', 'en'], 'Kerala', 'Kochi'),
+  tara: r('Christian', 'Catholic', ['kok', 'en'], 'Goa'),
+  nikhil: r('Hindu', null, ['te', 'hi', 'en'], 'Telangana'),
+};
+
 export function seedProfiles(): Profile[] {
-  return people.map(({ contact: _c, photos: _p, ...p }) => ({ ...p, city: 'Mumbai', hasDuo: p.id in SEED_DUOS, pinkGold: SEED_PINK_GOLD.includes(p.id) }));
+  return people.map(({ contact: _c, photos: _p, ...p }) => ({ ...p, city: 'Mumbai', hasDuo: p.id in SEED_DUOS, pinkGold: SEED_PINK_GOLD.includes(p.id), roots: SEED_ROOTS[p.id] ?? null }));
 }
 
 export function seedReveals(): Record<string, Reveal> {

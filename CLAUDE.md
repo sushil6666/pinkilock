@@ -42,6 +42,9 @@ npm run test:app:local      # the real screens in two browser sessions
   the profile and ask rules: `src/domain/profile.ts` and `save_profile` / `send_invite` /
   `private.looks_like_contact` in SQL. Change both together; `CONTACT_CASES` is the shared test table
   (`UPDATE_CASES=1 npm run test:unit` regenerates the SQL copy).
+- The roots lists also exist twice: `src/domain/roots.ts` and `save_roots` / `private.roots_*` in SQL
+  (D132). Change both together; `UPDATE_CASES=1 npm run test:unit` regenerates `tests/db/roots_cases.sql`.
+  Community is never typed and never part of Cosmic match.
 - The venue catalogue also exists twice: `VENUES` in `src/domain/venues.ts` and the `venues` table. A new
   venue is a row in both (a new migration); to retire one, set `active` to false, never delete it.
 - The ask lines also exist twice: `ASK_LINES` (built from the starters in `src/domain/ideas.ts`) and the

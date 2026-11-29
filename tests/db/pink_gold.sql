@@ -75,7 +75,7 @@ set role service_role;
 select wallet_open_order(:'p', 'g1', 'order_pg00002');
 select wallet_paid('order_pg00002', 'pay_pg00002', 69900);
 reset role;
-select t.ok((select until from private.pink_gold where user_id = :'p') between now() + interval '4 months' - interval '1 minute' and now() + interval '4 months',
+select t.ok((select until from private.pink_gold where user_id = :'p') between now() + interval '3 months' + interval '1 month' - interval '1 minute' and now() + interval '3 months' + interval '1 month',
   'a plan bought while one is on adds to its end');
 set role service_role;
 select t.ok(t.sqlstate(format($$select wallet_open_order(%L, 'g12', 'order_pg00003')$$, :'p')) = 'PL184', 'never more than 13 months ahead (PL184)');

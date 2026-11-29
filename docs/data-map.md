@@ -34,11 +34,14 @@ a processor or a kind of data updates this file in the same pull request.
 | Request to join as an expert: name, kind, licence or training, city, how to reach them, note, status | `private.expert_applications` | Until the account is deleted | The person (kind and status); operators |
 | Reports about an expert: reason, optional detail | `private.expert_reports` | Until the reporter's account is deleted | Operators only |
 | Cosmic match: birth date, birth time if given, the Moon's position worked out from them | `private.cosmic` | Until turned off or the account is deleted | No client; the score with a match only |
+| Roots: religion, community (or none), languages, home state, hometown, and the Discover choices (D132) | `private.roots`, `consents` (`roots`) | Until changed or the account is deleted | No client reads the table; a card shows religion, community, languages, home state and hometown to whoever may see the card (`private.roots_card`), never across a block; the choices only to me |
 | Check-in codes | `private.checkin_codes` | Deleted when the plan ends | The person (their own code) |
 | Flags on a contact handle: who flagged whose handle, on which plan, and when the handle was verified | `contact_reports`, `events` (`bad_contact`), `profile_private.contact_verified_at` | Until either account is deleted | The flagged person sees a count only (`my_contact_flags`). The flagger's export lists the flags they made; the flagged person's export leaves them out, since a plan names the flagger |
 
 Dating preferences can reveal sexual orientation (special-category data under GDPR, sensitive under
-other laws): they are processed only with the separate `sensitive` consent.
+other laws): they are processed only with the separate `sensitive` consent. Religion and community
+(caste) are sensitive personal data too (DPDP Act): they are saved only with the separate `roots`
+consent, given on the step that asks for them (D132, lawyer review O24).
 
 ## Who processes it
 

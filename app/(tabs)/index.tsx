@@ -29,6 +29,8 @@ import { answersIn } from '@/domain/answers';
 import { Vouches } from '@/components/Vouches';
 import { fmtDistance, t } from '@/i18n';
 import { cardKm } from '@/domain/nearby';
+import { RootsLine, RootsMore } from '@/components/Roots';
+import { NO_PREFS, rootsAllow } from '@/domain/roots';
 
 export default function Discover() {
   const me = useStore((s) => s.me);
@@ -36,6 +38,7 @@ export default function Discover() {
   const invites = useStore((s) => s.invites);
   const passedIds = useStore((s) => s.passedIds);
   const duoId = useStore((s) => s.duoId);
+  const myRoots = useStore((s) => s.myRoots);
   const pass = useStore((s) => s.pass);
   const restore = useStore((s) => s.restorePasses);
   const refill = useStore((s) => s.refill);
@@ -50,7 +53,9 @@ export default function Discover() {
   const busyWith = new Set(me ? invites.filter(isLive).map((i) => otherId(i, me.id)) : []);
   // My duo partner, and everyone on a live double with me, are not people to discover.
   const onPlans = new Set(me ? invites.filter(isLive).flatMap((i) => peopleOf(i)) : []);
-  const queue = profiles.filter((p) => p.city === me?.city && !passedIds.includes(p.id) && !busyWith.has(p.id) && !onPlans.has(p.id) && p.id !== duoId);
+  // My "only" choices (D132) hold here too; the server also applies the other person's.
+  const queue = profiles.filter((p) => p.city === me?.city && !passedIds.includes(p.id) && !busyWith.has(p.id) && !onPlans.has(p.id) && p.id !== duoId
+    && rootsAllow(me?.roots, myRoots?.prefs ?? NO_PREFS, p.roots));
   // Running low: ask for the next page before the last card.
   const low = queue.length < 3;
   useEffect(() => {
@@ -65,6 +70,19 @@ export default function Discover() {
     setCopied((await shareOrCopy(t('discover.inviteShare', { link }))) === 'copied');
   };
   if (!me) return <Redirect href="/onboarding" />;
+  // Religion is needed for Discover (D132): someone who joined before it was asked adds it first.
+  if (!myRoots) {
+    return (
+      <Screen inTabs scroll={false} desk="form">
+        <View style={{ flex: 1, justifyContent: 'center', gap: space.lg }}>
+          <T v="label" c={color.pink}>{t('discover.title')}</T>
+          <T v="display">{t('roots.needTitle')}</T>
+          <T c={color.textDim}>{t('roots.needBody')}</T>
+          <Button label={t('roots.add')} icon="globe" onPress={() => router.push('/roots')} />
+        </View>
+      </Screen>
+    );
+  }
   const person = queue[0];
 
   if (!person) {
@@ -107,6 +125,7 @@ export default function Discover() {
               <Feather name="map-pin" size={14} color={color.textDim} />
               <T v="caption" c={color.textDim}>{[person.area, cardKm(me, person) ? fmtDistance(cardKm(me, person)!, me.country) : '', person.pronouns].filter(Boolean).join('  /  ')}</T>
             </View>
+            <RootsLine person={person} />
           </View>
         </Pressable>
 
@@ -150,6 +169,7 @@ export default function Discover() {
             </View>
           ) : null}
           <Vouches person={person} />
+          <RootsMore person={person} />
           {person.vibes.length > 0 && (
             <View style={styles.vibes}>
               {person.vibes.map((v) => <Tag key={v} label={v} tone={me.vibes.includes(v) ? color.gold : color.textDim} />)}

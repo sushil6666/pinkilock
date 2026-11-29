@@ -12,6 +12,7 @@ import type { Couple, DayKind } from '../domain/couple';
 import type { DailyQuestion } from '../domain/daily';
 import type { CheckinMood, Checkins } from '../domain/checkin';
 import type { Cosmic } from '../domain/cosmic';
+import type { MyRoots } from '../domain/roots';
 import type { ExpertApplication, ExpertApply, ExpertReportReason, ExpertTip, ExpertTopic } from '../domain/experts';
 import type { CallAnswer, CallMinutes, SpicyCall } from '../domain/calls';
 import type { Spicy, SpicyInput, SpicyPlan } from '../domain/spicy';
@@ -30,6 +31,8 @@ export interface Snapshot {
   passedIds: string[];
   /** My duo partner (docs/build-plan.md F3), or null. Their card is in `profiles`. */
   duoId?: string | null;
+  /** My roots and Discover preferences (D132), or null before I add them. */
+  myRoots?: MyRoots | null;
 }
 
 /** Rows that changed. The store merges them by id. */
@@ -41,6 +44,8 @@ export interface Changes {
   passedIds?: string[];
   /** My duo partner changed: a new id, or null when the duo ended. Absent when it did not change. */
   duoId?: string | null;
+  /** My roots or Discover preferences changed (D132). */
+  myRoots?: MyRoots;
   /**
    * Rows I can no longer see: someone blocked (either way), or someone who deleted their account.
    * The store drops them. The app is never told which of those it was.
@@ -229,6 +234,13 @@ export interface Backend {
   checkinSuggest(): Promise<Checkins>;
   /** A daily reminder at 18 to 22 in my city's time, or null for none. */
   checkinReminder(hour: number | null): Promise<Checkins>;
+
+  /**
+   * Roots (D132): my religion (required), community (or "Prefer not to say"), languages, home state
+   * and hometown, and what Discover does with them. `agreed` is the roots consent; saving needs it.
+   * Answers with my card and my roots as they now stand.
+   */
+  saveRoots(roots: MyRoots, agreed: boolean): Promise<Changes>;
 
   /** Cosmic match (D129): mine, and the score with each person I matched with once both are on. */
   cosmic(): Promise<Cosmic>;

@@ -1,7 +1,8 @@
 /**
- * Onboarding in five short steps. It asks for what a micro-date needs and nothing else: a name,
- * proof of being an adult, three things you are up for, a one-liner, and the handle that stays
- * locked until you both show. It ends on the promise, sworn with a hold.
+ * Onboarding in six short steps. It asks for what a micro-date needs and nothing else: a name,
+ * proof of being an adult, your religion (and, if you like, community and languages, D132), three
+ * things you are up for, a one-liner, and the handle that stays locked until you both show. It
+ * ends on the promise, sworn with a hold.
  */
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -30,8 +31,10 @@ import { ALL_CONSENTS, DIAL_CODES, openCities } from '@/domain/countries';
 import { WherePicker, areaOk } from '@/components/WherePicker';
 import { contactKindOf, contactKindsFor } from '@/domain/contacts';
 import { t } from '@/i18n';
+import { CommunityPicks, LanguagePicks, ReligionPicks } from '@/components/Roots';
+import { emptyRoots, rootsOk, type MyRoots } from '@/domain/roots';
 
-const STEPS = 5;
+const STEPS = 6;
 
 export default function Onboarding() {
   const complete = useStore((s) => s.completeOnboarding);
@@ -47,6 +50,9 @@ export default function Onboarding() {
   const [tagline, setTagline] = useState('');
   const [contactKind, setContactKind] = useState<ContactKind>('Instagram');
   const [handle, setHandle] = useState('');
+  // Roots (D132): religion is needed, community and languages are optional; their own consent.
+  const [roots, setRoots] = useState<MyRoots>(emptyRoots);
+  const [rootsAgreed, setRootsAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   // The last step's agreements (WP8). The dating-preferences one is separate, as the law asks.
   const [agreed, setAgreed] = useState<Record<'adult' | 'legal' | 'sensitive', boolean>>({ adult: false, legal: false, sensitive: false });
@@ -63,6 +69,7 @@ export default function Onboarding() {
   const canNext = [
     true,
     nameOk(name) && ageNum >= 18 && ageNum <= 99 && areaOk(city, area),
+    rootsOk(roots, rootsAgreed),
     ideaIds.length >= 3,
     handleOk(contactKind, handle, country) && !looksLikeContact(tagline),
     true,
@@ -75,7 +82,7 @@ export default function Onboarding() {
     setBusy(true);
     setError('');
     try {
-      await complete({ name: name.trim(), age: ageNum, area: area.trim(), pronouns, tagline: tagline.trim(), vibes, ideaIds, contactKind, contactHandle: handle.trim(), consents: [...ALL_CONSENTS], city });
+      await complete({ name: name.trim(), age: ageNum, area: area.trim(), pronouns, tagline: tagline.trim(), vibes, ideaIds, contactKind, contactHandle: handle.trim(), consents: [...ALL_CONSENTS], city, roots });
       haptic.success();
       // A friend's Doubles invite opened before the profile existed (D118): back to it, once.
       const duo = await takeKeptDuo();
@@ -86,7 +93,7 @@ export default function Onboarding() {
     }
   };
 
-  const footer = step === 4
+  const footer = step === 5
     ? <>{error ? <ErrorText text={error} /> : null}<HoldButton label={t('onboarding.holdToSwear')} onComplete={swear} busy={busy} disabled={!(agreed.adult && agreed.legal && agreed.sensitive)} /></>
     : <Button label={t(step === 0 ? 'landing.start' : 'common.next')} icon="arrow-right" onPress={() => setStep(step + 1)} disabled={!canNext} />;
 
@@ -131,6 +138,29 @@ export default function Onboarding() {
 
         {step === 2 && (
           <>
+            <T v="display">{t('roots.title')}</T>
+            <View style={{ gap: space.sm }}>
+              <T v="label" c={color.textDim}>{t('roots.religion')}</T>
+              <ReligionPicks value={roots} onChange={setRoots} />
+              <T v="caption" c={color.textDim}>{t('roots.religionNote')}</T>
+            </View>
+            {roots.religion ? (
+              <View style={{ gap: space.sm }}>
+                <T v="label" c={color.textDim}>{t('roots.community')}</T>
+                <CommunityPicks value={roots} onChange={setRoots} />
+                <T v="caption" c={color.textDim}>{t('roots.communityNote')}</T>
+              </View>
+            ) : null}
+            <View style={{ gap: space.sm }}>
+              <T v="label" c={color.textDim}>{t('roots.languages')}</T>
+              <LanguagePicks value={roots} onChange={setRoots} />
+            </View>
+            <Chip label={t('roots.agree')} sub={t('roots.agreeBody')} selected={rootsAgreed} onPress={() => setRootsAgreed(!rootsAgreed)} />
+          </>
+        )}
+
+        {step === 3 && (
+          <>
             <View style={{ gap: space.sm }}>
               <T v="display">{t('onboarding.upForTitle')}</T>
               <T c={color.textDim}>{t('onboarding.upForBody')}</T>
@@ -147,7 +177,7 @@ export default function Onboarding() {
           </>
         )}
 
-        {step === 3 && (
+        {step === 4 && (
           <>
             <T v="display">{t('onboarding.vibeTitle')}</T>
             <T v="caption" c={vibes.length > 0 ? color.gold : color.textDim}>{t('onboarding.tagsPicked', { count: vibes.length })}</T>
@@ -179,7 +209,7 @@ export default function Onboarding() {
           </>
         )}
 
-        {step === 4 && (
+        {step === 5 && (
           <>
             <T v="label" c={color.pink}>{t('onboarding.promise')}</T>
             <T v="display">{t('onboarding.swearTitle', { name: name.trim() || t('common.you') })}</T>

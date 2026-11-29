@@ -69,6 +69,8 @@ languages, in-app voice, calendar export) needs a new build: an over-the-air upd
 3. The run summary has the install link. Install the APK on two Android phones.
 4. Go through `docs/phase-2-checklist.md` step 4 and `docs/phase-3-checklist.md` step 4, and tick
    each box. Tell a thread about anything that looks wrong, with a screenshot.
+5. Once most people have the new build: turn on the roots gate (D132), so Discover asks everyone
+   for their religion first. `OPERATIONS.md`, "The roots gate". You, 1 minute.
 
 If the build fails: `OPERATIONS.md`, "The EAS build fails".
 
@@ -163,6 +165,10 @@ One lawyer can take all of the legal briefs together. Each item's full question 
 - [ ] **O14** Spicy mode (IT Act and Rules, POCSO, store rules, whether an ID age check is needed),
       with **O20** Spicy calls on Pinkilock's own voice service.
 - [ ] **O21** Saathi's Flirty tone.
+- [ ] **O24** Roots (D132): religion and community (caste) are sensitive personal data under the
+      DPDP Act. The lawyer checks the consent wording on the roots step ("Pinkilock may use my
+      religion and community"), whether religion may be required, showing community on a card, the
+      "Only" filter on Discover (discrimination and Play Store rules), and the privacy policy text.
 - [ ] **O22** Expert tips (D127), before the first expert is listed: the not-therapy wording,
       intimacy counselling kept educational, spiritual guides (no paid remedies or cures), how
       credentials are checked, and the terms experts agree to. **O23** with a CA, later: paid
@@ -203,6 +209,9 @@ One lawyer can take all of the legal briefs together. Each item's full question 
       is empty until the team adds checked events. Add each with the SQL in `OPERATIONS.md`,
       "City events (D121)"; take one down with `active = false`, never delete it.
 
+- [ ] **Roots lists (D132).** Someone from each region reads the communities in
+      `src/domain/roots.ts` (and the same list in the roots migration) and says what is missing or
+      named wrongly; a thread adds rows in a new migration.
 - [ ] **Cosmic match tables.** Someone who reads kundlis compares a few real pairs' scores with
       the app's (`src/domain/cosmic.ts`), and says whether any table should change.
 

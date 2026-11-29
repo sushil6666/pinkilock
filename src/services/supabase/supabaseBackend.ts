@@ -22,6 +22,7 @@ import { dailyFrom } from '../../domain/daily';
 import { checkinsFrom } from '../../domain/checkin';
 import { applicationFrom, expertTipsFrom } from '../../domain/experts';
 import { cosmicFrom, moonAtBirth } from '../../domain/cosmic';
+import { rootsFrom, type MyRoots } from '../../domain/roots';
 import { MAX_CALLS, isCallMinutes, noCall, type CallAnswer, type CallOutcome, type CallStatus, type SpicyCall } from '../../domain/calls';
 import { isBoundary, type Spicy, type SpicyPlan } from '../../domain/spicy';
 import { switchesFrom } from '../../domain/paid';
@@ -206,6 +207,7 @@ function toProfile(r: Row): Profile {
     vouchPhrases: r.vouch_phrases ?? [],
     hasDuo: !!r.has_duo,
     pinkGold: !!r.pink_gold,
+    roots: r.religion ? { religion: r.religion, community: r.community ?? null, languages: r.languages ?? [], homeState: r.home_state ?? null, hometown: r.hometown ?? null } : null,
   };
 }
 
@@ -641,12 +643,13 @@ export function createSupabaseBackend(url: string, anonKey: string, storage: Ses
   async function snapshot(): Promise<Snapshot> {
     const id = await uid();
     // My own card and everyone I share an invite with (all RLS returns), plus the first page of Discover.
-    const [cards, invites, passes, priv, duoId] = await Promise.all([
+    const [cards, invites, passes, priv, duoId, roots] = await Promise.all([
       db.from('profile_cards').select('*'),
       db.from('invites').select('*').order('created_at', { ascending: false }),
       db.from('passes').select('passed_id'),
       db.from('profile_private').select('contact_kind, contact_handle, contact_verified_at').eq('profile_id', id).maybeSingle(),
       readDuo(),
+      rpc<Row | null>('my_roots').catch((e) => { quiet('boot.roots')(e); return null; }),
     ]);
     const all = await cardsFrom(check(cards));
     if (all.some((p) => p.id === id)) {
@@ -663,7 +666,16 @@ export function createSupabaseBackend(url: string, anonKey: string, storage: Ses
       listen();
       rpc('log_event', { p_type: 'app_open' }).catch(quiet('log_event'));
     }
-    return { me, myContact, profiles: all.filter((x) => x.id !== id), invites: list, passedIds: check(passes).map((r: Row) => r.passed_id), duoId };
+    return { me, myContact, profiles: all.filter((x) => x.id !== id), invites: list, passedIds: check(passes).map((r: Row) => r.passed_id), duoId, myRoots: rootsFrom(roots) };
+  }
+
+  async function saveRootsRpc(r: MyRoots, agreed: boolean): Promise<MyRoots> {
+    const saved = rootsFrom(await rpc<Row>('save_roots', {
+      p_religion: r.religion, p_community: r.community, p_languages: r.languages, p_home_state: r.homeState, p_hometown: r.hometown?.trim() || null,
+      p_pref_religion: r.prefs.religion, p_pref_community: r.prefs.community, p_pref_language: r.prefs.language, p_agree: agreed,
+    }));
+    if (!saved) throw new AppError('PC004');
+    return saved;
   }
 
   async function contactStatus(): Promise<MyContact | null> {
@@ -707,6 +719,8 @@ export function createSupabaseBackend(url: string, anonKey: string, storage: Ses
         p_vibes: input.vibes, p_idea_ids: input.ideaIds, p_contact_kind: input.contactKind, p_contact_handle: input.contactHandle,
         p_city: input.city ?? null,
       });
+      // Roots (D132), with their own consent, given on the same step as the pick.
+      if (input.roots) await saveRootsRpc(input.roots, true);
       return snapshot();
     },
 
@@ -1068,6 +1082,13 @@ export function createSupabaseBackend(url: string, anonKey: string, storage: Ses
       await uid();
       return applicationFrom(await rpc('my_expert_application'));
     },
+    async saveRoots(roots, agreed) {
+      const id = await uid();
+      const myRoots = await saveRootsRpc(roots, agreed);
+      const card = check(await db.from('profile_cards').select('*').eq('id', id).single());
+      return { myRoots, me: (await cardsFrom([card as unknown as Row]))[0] };
+    },
+
     async cosmic() {
       await uid();
       return cosmicFrom(await rpc('my_cosmic'));

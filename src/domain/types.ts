@@ -1,4 +1,5 @@
 /** The nouns of Pinkilock. Field names mirror the SQL columns in supabase/schema.sql. */
+import type { CardRoots, MyRoots } from './roots';
 
 export type IdeaKind = 'video' | 'irl' | 'game';
 
@@ -50,6 +51,8 @@ export interface Profile {
   hasDuo?: boolean;
   /** A Pink Gold member right now (D115): only yes or no, never since when or why. */
   pinkGold?: boolean;
+  /** Religion, community, languages, home state and hometown (D132); null until they are added. */
+  roots?: CardRoots | null;
   /** How many extra photos exist. The photos themselves live behind the reveal. */
   photoCount: number;
   /**
@@ -153,6 +156,8 @@ export interface OnboardingInput {
   consents?: ('adult' | 'terms' | 'privacy' | 'sensitive')[];
   /** An open city (src/domain/countries.ts). The server works out the country from it. */
   city?: string;
+  /** Religion, community, languages and where I am from (D132), saved with the roots consent. Onboarding only. */
+  roots?: MyRoots;
 }
 
 export interface MyContact {

@@ -29,7 +29,12 @@ Push notifications do not work in Expo Go; they need a preview or development bu
 
 With no keys set, the app runs on ten made-up people who answer by themselves. A good first pass:
 
-1. Onboard (five short steps, ends with a hold to swear the promise). The vibe step offers tags
+1. Onboard (six short steps, ends with a hold to swear the promise). The second step asks your
+   religion (needed), and, if you like, your community (from a list, or Prefer not to say) and the
+   languages you speak, with their own consent (D132). Discover cards then show "Hindu · Brahmin ·
+   Odisha" and a gold **You both speak Hindi** chip; **Roots and languages** on **Me** adds home state
+   and hometown and the **On Discover** choices (Anyone, First or Only for religion, community and
+   language). The vibe step offers tags
    in five groups (Energy, Into, Wild and bold, Flirt style, Old school); pick up to three.
    The plan step lists every option with a one-line summary (the arrow opens what, where, cost and
    why); options local to your city come first, marked "Local to <city>".
