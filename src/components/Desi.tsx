@@ -10,9 +10,11 @@ import { Entry } from '@/components/ui/Entry';
 import { Fold } from '@/components/ui/Fold';
 import { T } from '@/components/ui/T';
 import {
-  PICKS, STICKERS, STICKERS_MAX, STICKER_GROUPS, TRIBES, samePicks, sharedStickers, stickerOf, tribeOf,
+  PICKS, QUIZ, STICKERS, STICKERS_MAX, STICKER_GROUPS, TRIBES, quizResult, samePicks, sharedHello, sharedStickers, stickerOf, tribeOf,
   type CardDesi, type MyDesi, type PickAnswer,
 } from '@/domain/desi';
+import { festivalBuddies, festivalOn, festiveIdeas } from '@/domain/festivals';
+import { useState } from 'react';
 import { focusRing } from '@/lib/web';
 import { t } from '@/i18n';
 import { useStore } from '@/state/store';
@@ -118,6 +120,82 @@ export function DesiMore({ person }: { person: { desi?: CardDesi | null } }) {
   );
 }
 
+/**
+ * Under a card (D134): the hello of a shared tribe, and "festival buddies" while a festival we both
+ * have as a sticker is on, which asks them to the festival's first plan idea.
+ */
+export function DesiMoments({ person }: { person: { id: string; name: string; desi?: CardDesi | null } }) {
+  const me = useStore((s) => s.me);
+  if (!me || me.id === person.id) return null;
+  const tribe = sharedHello(me.desi, person.desi);
+  const festival = festivalOn(Date.now());
+  const buddies = festivalBuddies(festival, me.desi, person.desi) ? festival : null;
+  const idea = buddies ? festiveIdeas(buddies, me.country, me.city)[0] : undefined;
+  if (!tribe && !buddies) return null;
+  const name = buddies ? t(`festivals.${buddies.id}.name`) : '';
+  return (
+    <View style={styles.moments}>
+      {tribe ? (
+        <View style={{ gap: 2 }}>
+          <T v="label" c={color.gold}>{`👋  ${t('desi.helloTitle')}`}</T>
+          <T v="body">{t('desi.hello', { tribe: `${tribe.emoji} ${tribe.label}`, hello: tribe.hello })}</T>
+        </View>
+      ) : null}
+      {buddies ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={t('desi.buddiesSpoken', { name: person.name, festival: name })}
+          disabled={!idea} onPress={() => idea && router.push({ pathname: '/invite/new', params: { to: person.id, idea: idea.id } })}
+          style={({ pressed }) => [styles.buddies, focusRing, pressed && { opacity: 0.85 }]}>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T v="label" c={color.gold}>{`${buddies.emoji}  ${t('desi.buddiesTitle', { festival: name })}`}</T>
+            <T v="body">{t('desi.buddies', { festival: name, name: person.name })}</T>
+            {idea ? <T v="caption" c={color.textDim}>{`${idea.emoji}  ${idea.title}`}</T> : null}
+          </View>
+          <Feather name="arrow-up-right" size={18} color={color.gold} />
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** Five quick questions that suggest stickers (D134). The answers fill the picks; Save keeps them. */
+export function DesiQuiz({ value, onChange }: Edit) {
+  const [answers, setAnswers] = useState<(string | null)[]>(QUIZ.map(() => null));
+  const [used, setUsed] = useState(false);
+  const result = quizResult(answers);
+  const answered = answers.filter(Boolean).length;
+  const pick = (i: number, id: string) => {
+    setUsed(false);
+    setAnswers((a) => a.map((x, k) => (k === i ? (x === id ? null : id) : x)));
+  };
+  return (
+    <Fold icon="zap" title={t('desi.quiz.title')} value={t('desi.quiz.value', { count: answered })} open={!value.stickers.length}>
+      <T v="caption" c={color.textDim}>{t('desi.quiz.start')}</T>
+      {QUIZ.map((q, i) => (
+        <View key={q.id} style={{ gap: space.xs }}>
+          <T v="bodyBold">{`${i + 1}. ${t(`desi.quiz.q.${q.id}`)}`}</T>
+          <View style={styles.wrap}>
+            {q.options.map((id) => {
+              const s = stickerOf(id);
+              return <Chip key={id} label={`${s?.emoji} ${s?.label}`} selected={answers[i] === id} onPress={() => pick(i, id)} />;
+            })}
+          </View>
+        </View>
+      ))}
+      {result.vibe && answered === QUIZ.length ? (
+        <View style={styles.result}>
+          <T v="heading" c={color.gold}>{t('desi.quiz.result', { vibe: t(`desi.quiz.vibes.${result.vibe}`) })}</T>
+          <T style={styles.resultStickers} maxFontSizeMultiplier={1}>{result.stickers.map((id) => stickerOf(id)?.emoji).join(' ')}</T>
+          {used ? <T v="caption" c={color.gold}>{t('desi.quiz.used')}</T> : null}
+          <View style={styles.wrap}>
+            <Chip label={t('desi.quiz.use')} selected onPress={() => { onChange({ ...value, stickers: result.stickers }); setUsed(true); }} />
+            <Chip label={t('desi.quiz.again')} onPress={() => { setAnswers(QUIZ.map(() => null)); setUsed(false); }} />
+          </View>
+        </View>
+      ) : null}
+    </Fold>
+  );
+}
+
 /** The door from Me. */
 export function DesiEntry() {
   const mine = useStore((s) => s.myDesi);
@@ -135,11 +213,12 @@ export function DesiFolds({ value, onChange }: Edit) {
   const answered = value.picks.filter(Boolean).length;
   return (
     <View>
+      <DesiQuiz value={value} onChange={onChange} />
       <Fold icon="flag" title={t('desi.tribe')} value={tribe ? `${tribe.emoji} ${tribe.label}` : t('desi.none')}>
         <T v="caption" c={color.textDim}>{t('desi.tribeNote')}</T>
         <TribePicks value={value} onChange={onChange} />
       </Fold>
-      <Fold icon="star" title={t('desi.stickers')} value={value.stickers.map((s) => stickerOf(s)?.emoji).join('') || t('desi.stickerCount', { count: 0 })} open={!value.stickers.length}>
+      <Fold icon="star" title={t('desi.stickers')} value={value.stickers.map((s) => stickerOf(s)?.emoji).join('') || t('desi.stickerCount', { count: 0 })} open={false}>
         <T v="caption" c={color.textDim}>{t('desi.stickersNote')}</T>
         <StickerPicks value={value} onChange={onChange} />
       </Fold>
@@ -167,4 +246,8 @@ const styles = StyleSheet.create({
   half: { flex: 1, minHeight: 48, justifyContent: 'center', borderWidth: 1, borderColor: color.line, borderRadius: radius.card, backgroundColor: color.surface, paddingHorizontal: space.md, paddingVertical: space.sm },
   halfOn: { backgroundColor: color.pink, borderColor: color.pink },
   or: { width: 20, textAlign: 'center' },
+  moments: { gap: space.md, borderWidth: 1, borderColor: color.gold, borderRadius: radius.card, backgroundColor: color.goldWash, padding: space.md },
+  buddies: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  result: { gap: space.sm, borderTopWidth: 1, borderTopColor: color.line, paddingTop: space.md },
+  resultStickers: { fontSize: 28, lineHeight: 36 },
 });

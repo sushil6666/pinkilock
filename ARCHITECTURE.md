@@ -602,6 +602,12 @@ visibility rule as `private.roots_card`, never the "My tribe first" choice. `dis
 `roots_score`; it never filters anyone out. Sticker and tribe names are catalogue rows (English);
 the pair words are in `desi.picks`.
 
+Part 2 (D134) is app only, with no new table. Each tribe has a `hello`; `sharedHello` and the festive
+packs' `festivalBuddies` (`src/domain/festivals.ts`, a festival may name its sticker) drive
+`DesiMoments` under a card on Discover and a profile, and its festival row asks to the pack's first idea
+in my city. `QUIZ` and `quizResult` drive the quiz fold on `/vibe`, which fills the stickers that
+`save_desi` then checks as usual.
+
 ### Cosmic match
 
 `/cosmic` (D129). `cosmicSave` works out my Moon's sidereal longitude in the phone (`moonAtBirth` in

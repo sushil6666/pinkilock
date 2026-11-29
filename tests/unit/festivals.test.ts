@@ -1,7 +1,8 @@
 /** Festive packs (D128). Plain Node: `npm run test:unit`. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FESTIVALS, FESTIVE_IDEAS, festivalOn, festiveIdeas } from '../../src/domain/festivals';
+import { FESTIVALS, FESTIVE_IDEAS, festivalBuddies, festivalOn, festiveIdeas } from '../../src/domain/festivals';
+import { STICKERS } from '../../src/domain/desi';
 import { IDEAS } from '../../src/domain/ideas';
 import { en } from '../../src/i18n/en';
 import { CITIES } from '../../src/domain/countries';
@@ -31,4 +32,18 @@ test('every pack has real ideas, three in every open city, and words', () => {
     const w = en.festivals[f.id];
     assert.ok(w.title && w.body && w.coupleLabel && w.challenge.includes('{name}'));
   }
+});
+
+test('Lohri, Pongal and Bihu on their days, and festival buddies only while one is on (D134)', () => {
+  assert.equal(festivalOn(at('2027-01-12'))?.id, 'lohri');
+  assert.equal(festivalOn(at('2027-01-15'))?.id, 'pongal');
+  assert.equal(festivalOn(at('2027-04-14'))?.id, 'bihu');
+  const lohri = festivalOn(at('2027-01-12'));
+  const fan = { stickers: ['lohri', 'chai'] }, other = { stickers: ['chai'] };
+  assert.equal(festivalBuddies(lohri, fan, fan), true);
+  assert.equal(festivalBuddies(lohri, fan, other), false);
+  assert.equal(festivalBuddies(null, fan, fan), false);
+  assert.equal(festivalBuddies(festivalOn(at('2026-12-31')), { stickers: ['christmas'] }, { stickers: ['christmas'] }), false, 'New Year has no sticker');
+  for (const f of FESTIVALS) if (f.sticker) assert.ok(STICKERS.some((s) => s.id === f.sticker), `${f.sticker} is a sticker`);
+  for (const f of FESTIVALS) assert.ok(en.festivals[f.id].name);
 });
