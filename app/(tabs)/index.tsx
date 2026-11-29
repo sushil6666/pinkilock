@@ -20,6 +20,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Fold } from '@/components/ui/Fold';
 import { T } from '@/components/ui/T';
 import { ideaOf } from '@/domain/ideas';
+import { IdeaAsk } from '@/components/IdeaAsk';
 import { isLive, otherId, peopleOf } from '@/domain/invites';
 import { quiet } from '@/lib/log';
 import { shareOrCopy } from '@/lib/shareOrCopy';
@@ -30,6 +31,7 @@ import { Vouches } from '@/components/Vouches';
 import { fmtDistance, t } from '@/i18n';
 import { cardKm } from '@/domain/nearby';
 import { RootsLine, RootsMore } from '@/components/Roots';
+import { DesiLine, DesiMore } from '@/components/Desi';
 import { NO_PREFS, rootsAllow } from '@/domain/roots';
 
 export default function Discover() {
@@ -126,6 +128,7 @@ export default function Discover() {
               <T v="caption" c={color.textDim}>{[person.area, cardKm(me, person) ? fmtDistance(cardKm(me, person)!, me.country) : '', person.pronouns].filter(Boolean).join('  /  ')}</T>
             </View>
             <RootsLine person={person} />
+            <DesiLine person={person} />
           </View>
         </Pressable>
 
@@ -139,17 +142,9 @@ export default function Discover() {
             const idea = ideaOf(id);
             return (
               <Animated.View key={id} entering={FadeInDown.delay(i * 60).duration(320)}>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('discover.askTo', { name: person.name, idea: idea.title, minutes: idea.minutes })}
-                  onPress={() => router.push({ pathname: '/invite/new', params: { to: person.id, idea: id } })}
-                  style={({ pressed }) => [styles.idea, pressed && { backgroundColor: color.surfaceHi, borderColor: color.pink }]}
-                >
-                  <T style={{ fontSize: 22, lineHeight: 28 }} maxFontSizeMultiplier={1}>{idea.emoji}</T>
-                  <T v="bodyBold" style={{ flex: 1 }}>{idea.title}</T>
-                  <T v="caption" c={color.textDim}>{t('fold.minutes', { minutes: idea.minutes })}</T>
-                  {shared.includes(id) ? <Tag label={t('profile.youToo')} tone={color.gold} /> : <Feather name="arrow-up-right" size={18} color={color.textMute} />}
-                </Pressable>
+                <IdeaAsk idea={idea} shared={shared.includes(id)}
+                  label={t('discover.askTo', { name: person.name, idea: idea.title, minutes: idea.minutes })}
+                  onAsk={() => router.push({ pathname: '/invite/new', params: { to: person.id, idea: id } })} />
               </Animated.View>
             );
           })}
@@ -170,6 +165,7 @@ export default function Discover() {
           ) : null}
           <Vouches person={person} />
           <RootsMore person={person} />
+          <DesiMore person={person} />
           {person.vibes.length > 0 && (
             <View style={styles.vibes}>
               {person.vibes.map((v) => <Tag key={v} label={v} tone={me.vibes.includes(v) ? color.gold : color.textDim} />)}
@@ -193,5 +189,4 @@ const styles = StyleSheet.create({
   cardBody: { padding: space.lg, gap: space.sm },
   badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   vibes: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  idea: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderColor: color.line, borderRadius: radius.card, backgroundColor: color.surface, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 52 },
 });

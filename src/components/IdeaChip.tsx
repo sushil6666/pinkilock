@@ -24,12 +24,31 @@ interface Props {
 
 const PARTS = ['what', 'where', 'cost', 'why'] as const;
 
+/** What it is, where, the cost and why it works, for the ideas that have them. */
+export const ideaParts = (idea: MicroDateIdea) =>
+  PARTS.map((p) => [p, tMaybe(`ideaInfo.ideas.${idea.id}.${p}`)] as const).filter(([, v]) => !!v);
+
+/** The opened details of an idea (behind its arrow). */
+export function IdeaDetails({ idea, selected }: { idea: MicroDateIdea; selected?: boolean }) {
+  const fg = selected ? color.onPink : color.text;
+  return (
+    <Animated.View entering={FadeIn.duration(180)} style={[styles.details, { borderTopColor: selected ? color.onPink : color.line }]}>
+      {ideaParts(idea).map(([p, text]) => (
+        <View key={p} style={styles.part}>
+          <T v="caption" c={selected ? color.onPink : color.gold}>{t(`ideaInfo.${p}`)}</T>
+          <T v="body" c={fg}>{text}</T>
+        </View>
+      ))}
+    </Animated.View>
+  );
+}
+
 export function IdeaChip({ idea, selected, onPress, localTo }: Props) {
   const [open, setOpen] = useState(false);
   const label = `${idea.emoji}  ${idea.title}`;
   const sub = t('onboarding.ideaSub', { minutes: idea.minutes, blurb: idea.blurb });
   const local = localTo && idea.cities?.includes(localTo) ? t('ideaInfo.localTo', { city: localTo }) : '';
-  const parts = PARTS.map((p) => [p, tMaybe(`ideaInfo.ideas.${idea.id}.${p}`)] as const).filter(([, v]) => !!v);
+  const parts = ideaParts(idea);
   const fg = selected ? color.onPink : color.text;
   const dim = selected ? color.onPink : color.textDim;
 
@@ -66,16 +85,7 @@ export function IdeaChip({ idea, selected, onPress, localTo }: Props) {
           </Pressable>
         )}
       </View>
-      {open && (
-        <Animated.View entering={FadeIn.duration(180)} style={[styles.details, { borderTopColor: selected ? color.onPink : color.line }]}>
-          {parts.map(([p, text]) => (
-            <View key={p} style={styles.part}>
-              <T v="caption" c={selected ? color.onPink : color.gold}>{t(`ideaInfo.${p}`)}</T>
-              <T v="body" c={fg}>{text}</T>
-            </View>
-          ))}
-        </Animated.View>
-      )}
+      {open && <IdeaDetails idea={idea} selected={selected} />}
     </View>
   );
 }

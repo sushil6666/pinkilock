@@ -8,6 +8,7 @@ import { DAY, HOUR, MIN, expiryFor } from '../../domain/invites';
 import { areasIn } from '../../domain/areas';
 import type { Invite, Profile, Reveal } from '../../domain/types';
 import type { CardRoots } from '../../domain/roots';
+import type { CardDesi } from '../../domain/desi';
 
 export const ME_ID = 'me';
 
@@ -129,8 +130,22 @@ export const SEED_ROOTS: Record<string, CardRoots> = {
   nikhil: r('Hindu', null, ['te', 'hi', 'en'], 'Telangana'),
 };
 
+/** Made-up desi vibes (D133), so tribes, stickers and same picks show in the prototype. */
+const v = (tribe: string | null, stickers: string[], picks: CardDesi['picks']): CardDesi => ({ tribe, stickers, picks });
+export const SEED_DESI: Record<string, CardDesi> = {
+  aanya: v('bambaiyya', ['street_food', 'ganpati', 'metro_kid', 'chai'], ['b', 'a', 'b', 'b', 'a', 'a']),
+  kabir: v('gujju', ['garba', 'kites', 'chai', 'mom_food'], ['a', 'a', 'a', 'a', 'a', 'b']),
+  ira: v('bong', ['pujo', 'maach', 'regional_cinema', 'old_songs'], ['a', 'b', 'a', 'b', 'b', 'b']),
+  dev: v('odia', ['small_town', 'gully_cricket', 'momos'], ['a', 'a', 'b', 'a', 'a', 'b']),
+  zoya: v('bambaiyya', ['eid', 'biryani', 'metro_kid', 'old_songs'], ['b', 'a', 'b', 'b', 'b', 'a']),
+  meher: v('punjabi', ['lohri', 'paratha', 'joint_family', 'holi'], ['a', 'a', 'a', 'a', 'a', 'b']),
+  arjun: v('mallu', ['onam', 'sadhya', 'filter_coffee', 'regional_cinema'], ['b', 'b', 'a', 'a', 'a', 'b']),
+  tara: v('goan', ['christmas', 'mango', 'street_food'], ['b', 'b', 'b', 'b', 'b', 'a']),
+  nikhil: v('telugu', ['biryani', 'mango', 'regional_cinema', 'gully_cricket'], ['a', 'b', 'b', 'a', 'a', 'b']),
+};
+
 export function seedProfiles(): Profile[] {
-  return people.map(({ contact: _c, photos: _p, ...p }) => ({ ...p, city: 'Mumbai', hasDuo: p.id in SEED_DUOS, pinkGold: SEED_PINK_GOLD.includes(p.id), roots: SEED_ROOTS[p.id] ?? null }));
+  return people.map(({ contact: _c, photos: _p, ...p }) => ({ ...p, city: 'Mumbai', hasDuo: p.id in SEED_DUOS, pinkGold: SEED_PINK_GOLD.includes(p.id), roots: SEED_ROOTS[p.id] ?? null, desi: SEED_DESI[p.id] ?? null }));
 }
 
 export function seedReveals(): Record<string, Reveal> {

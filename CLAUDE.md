@@ -44,7 +44,8 @@ npm run test:app:local      # the real screens in two browser sessions
   (`UPDATE_CASES=1 npm run test:unit` regenerates the SQL copy).
 - The roots lists also exist twice: `src/domain/roots.ts` and `save_roots` / `private.roots_*` in SQL
   (D132). Change both together; `UPDATE_CASES=1 npm run test:unit` regenerates `tests/db/roots_cases.sql`.
-  Community is never typed and never part of Cosmic match.
+  Community is never typed and never part of Cosmic match. The Desi vibe lists (D133) work the same way:
+  `src/domain/desi.ts` and `private.desi_*`; `tests/db/desi_cases.sql`. No caste name is ever a sticker or tribe.
 - The venue catalogue also exists twice: `VENUES` in `src/domain/venues.ts` and the `venues` table. A new
   venue is a row in both (a new migration); to retire one, set `active` to false, never delete it.
 - The ask lines also exist twice: `ASK_LINES` (built from the starters in `src/domain/ideas.ts`) and the

@@ -13,6 +13,7 @@ import type { DailyQuestion } from '../domain/daily';
 import type { CheckinMood, Checkins } from '../domain/checkin';
 import type { Cosmic } from '../domain/cosmic';
 import type { MyRoots } from '../domain/roots';
+import type { MyDesi } from '../domain/desi';
 import type { ExpertApplication, ExpertApply, ExpertReportReason, ExpertTip, ExpertTopic } from '../domain/experts';
 import type { CallAnswer, CallMinutes, SpicyCall } from '../domain/calls';
 import type { Spicy, SpicyInput, SpicyPlan } from '../domain/spicy';
@@ -33,6 +34,8 @@ export interface Snapshot {
   duoId?: string | null;
   /** My roots and Discover preferences (D132), or null before I add them. */
   myRoots?: MyRoots | null;
+  /** My desi vibe and tribe choice (D133), or null before I add it. */
+  myDesi?: MyDesi | null;
 }
 
 /** Rows that changed. The store merges them by id. */
@@ -46,6 +49,8 @@ export interface Changes {
   duoId?: string | null;
   /** My roots or Discover preferences changed (D132). */
   myRoots?: MyRoots;
+  /** My desi vibe changed (D133). */
+  myDesi?: MyDesi;
   /**
    * Rows I can no longer see: someone blocked (either way), or someone who deleted their account.
    * The store drops them. The app is never told which of those it was.
@@ -241,6 +246,8 @@ export interface Backend {
    * Answers with my card and my roots as they now stand.
    */
   saveRoots(roots: MyRoots, agreed: boolean): Promise<Changes>;
+  /** Desi vibe (D133): tribe, up to six vibe stickers, six this-or-that answers and "My tribe first". All optional. */
+  saveDesi(desi: MyDesi): Promise<Changes>;
 
   /** Cosmic match (D129): mine, and the score with each person I matched with once both are on. */
   cosmic(): Promise<Cosmic>;

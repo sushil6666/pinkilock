@@ -40,7 +40,8 @@ merge, **Supabase deploy** and **Web deploy** run on their own; check they go gr
 - [x] **#115** Reviewer polish (no new features). Merged 2026-11-28.
 - [x] **#116** Reviewer polish, part 2. Merged 2026-11-28.
 - [x] **#117** Website ending (D131): big italic wordmark, QR close, Cosmic match section. Merged 2026-11-28.
-- [ ] **#118** Roots: religion (required), community, languages and home state for matching (D132). Next.
+- [x] **#118** Roots: religion (required), community, languages and home state for matching (D132). Merged 2026-11-29.
+- [ ] **#119** Desi vibe: tribe, vibe stickers and this or that (D133). Next.
 
 New PRs from Claude threads get added here.
 
@@ -170,6 +171,7 @@ One lawyer can take all of the legal briefs together. Each item's full question 
       DPDP Act. The lawyer checks the consent wording on the roots step ("Pinkilock may use my
       religion and community"), whether religion may be required, showing community on a card, the
       "Only" filter on Discover (discrimination and Play Store rules), and the privacy policy text.
+      Also Desi vibe (D133): festival stickers and tribes can hint at religion or region, and show on cards.
 - [ ] **O22** Expert tips (D127), before the first expert is listed: the not-therapy wording,
       intimacy counselling kept educational, spiritual guides (no paid remedies or cures), how
       credentials are checked, and the terms experts agree to. **O23** with a CA, later: paid
@@ -210,6 +212,8 @@ One lawyer can take all of the legal briefs together. Each item's full question 
       is empty until the team adds checked events. Add each with the SQL in `OPERATIONS.md`,
       "City events (D121)"; take one down with `active = false`, never delete it.
 
+- [ ] **Desi vibe lists (D133).** A few Gen Z users from different states read the tribes and
+      stickers in `src/domain/desi.ts` and say which feel off or are missing; a thread changes both copies.
 - [ ] **Roots lists (D132).** Someone from each region reads the communities in
       `src/domain/roots.ts` (and the same list in the roots migration) and says what is missing or
       named wrongly; a thread adds rows in a new migration.

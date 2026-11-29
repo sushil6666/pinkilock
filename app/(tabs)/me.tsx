@@ -10,6 +10,7 @@ import { MyPhotos } from '@/components/MyPhotos';
 import { SpicyEntry } from '@/components/Spicy';
 import { CosmicEntry, ExpertsEntry } from '@/components/Experts';
 import { RootsEntry } from '@/components/Roots';
+import { DesiEntry } from '@/components/Desi';
 import { TalkEntry } from '@/components/Talk';
 import { WalletEntry } from '@/components/Wallet';
 import { router } from 'expo-router';
@@ -250,6 +251,7 @@ export default function Me() {
       </Fold>
 
       <RootsEntry />
+      <DesiEntry />
       <Fold icon="tag" title={t('fold.tags')} value={me.vibes.join(', ') || undefined}>
         {VIBE_GROUPS.map((group) => (
           <View key={group.label} style={{ gap: space.sm, marginTop: space.md }}>

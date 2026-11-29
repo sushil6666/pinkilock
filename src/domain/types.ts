@@ -1,5 +1,6 @@
 /** The nouns of Pinkilock. Field names mirror the SQL columns in supabase/schema.sql. */
 import type { CardRoots, MyRoots } from './roots';
+import type { CardDesi } from './desi';
 
 export type IdeaKind = 'video' | 'irl' | 'game';
 
@@ -53,6 +54,8 @@ export interface Profile {
   pinkGold?: boolean;
   /** Religion, community, languages, home state and hometown (D132); null until they are added. */
   roots?: CardRoots | null;
+  /** Tribe, vibe stickers and this or that (D133); null until added. */
+  desi?: CardDesi | null;
   /** How many extra photos exist. The photos themselves live behind the reveal. */
   photoCount: number;
   /**

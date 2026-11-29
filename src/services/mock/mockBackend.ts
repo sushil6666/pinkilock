@@ -44,6 +44,7 @@ import type { CityEvent } from '../../domain/weekly';
 import { trustScore } from '../../domain/trust';
 import type { CityStanding } from '../../domain/streaks';
 import { cardOf, checkRoots, rootsScore, type MyRoots } from '../../domain/roots';
+import { cardOfDesi, checkDesi, desiScore, type MyDesi } from '../../domain/desi';
 import { checkBirth, gunaScore, kootas, lifePath, moonAtBirth, type Cosmic } from '../../domain/cosmic';
 import { REPORT_REASONS as EXPERT_REPORT_REASONS, checkApply, type ExpertApplication, type ExpertTip } from '../../domain/experts';
 import { CHECKIN_NOTE_MAX, REMINDER_HOURS, checkCheckin, type Checkin, type Checkins } from '../../domain/checkin';
@@ -126,6 +127,8 @@ interface Db {
   expertReports?: Record<string, string>;
   /** Roots (D132): mine and my Discover preferences, once added. */
   roots?: MyRoots | null;
+  /** Desi vibe (D133): mine, once added. */
+  desi?: MyDesi | null;
   /** Cosmic match (D129): my birth details while on. */
   cosmic?: { date: string; time: string | null } | null;
   /** Couple mode (D120), asked or on. */
@@ -273,12 +276,12 @@ export function createMockBackend(options: { captcha?: () => Promise<string | un
   });
   // As discover(): Pink Gold members first, then shared roots (D132), each in the seeded order.
   const ordered = (d: Db, list: Profile[]): Profile[] => {
-    const score = (p: Profile) => (p.pinkGold ? 100 : 0) + (d.roots ? rootsScore(d.me?.roots, d.roots.prefs, p.roots) : 0);
+    const score = (p: Profile) => (p.pinkGold ? 1000 : 0) + (d.roots ? rootsScore(d.me?.roots, d.roots.prefs, p.roots) * 10 : 0) + desiScore(d.desi, p.desi);
     return list.map((p, i) => ({ p, i })).sort((a, b) => score(b.p) - score(a.p) || a.i - b.i).map((x) => x.p);
   };
   const snapshot = (d: Db): Snapshot => {
     const v = visible(d);
-    return { me: d.me, myContact: d.myContact, ...v, profiles: ordered(d, v.profiles), passedIds: d.passedIds, duoId: d.duoId ?? null, myRoots: d.roots ?? null };
+    return { me: d.me, myContact: d.myContact, ...v, profiles: ordered(d, v.profiles), passedIds: d.passedIds, duoId: d.duoId ?? null, myRoots: d.roots ?? null, myDesi: d.desi ?? null };
   };
   const emit = (changes: Changes, notice?: Notice) => listeners.forEach((l) => l({ changes, notice }));
   const nameOf = (d: Db, id: string) => d.profiles.find((p) => p.id === id)?.name ?? t('ask.they');
@@ -878,6 +881,16 @@ export function createMockBackend(options: { captcha?: () => Promise<string | un
           d.myContact = { kind: contactKind, handle, verified: same ? !!d.myContact?.verified : false };
         }
         return { me: d.me, myContact: d.myContact ?? undefined };
+      }),
+
+    // Desi vibe (D133), as save_desi in supabase/migrations/20261129000002_desi_vibe.sql.
+    saveDesi: (desi) =>
+      mutate((d) => {
+        if (!d.me) fail('PL002');
+        checkDesi(desi);
+        d.desi = desi;
+        d.me = { ...d.me, desi: cardOfDesi(desi) };
+        return { me: d.me, myDesi: desi };
       }),
 
     // Roots (D132), as save_roots in supabase/migrations/20261129000001_roots.sql.
