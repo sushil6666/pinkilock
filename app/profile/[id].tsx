@@ -1,9 +1,8 @@
 /** Someone's profile: what they are up for, their record, and what stays locked until you both show. */
 import { Fold } from '@/components/ui/Fold';
-import { Feather } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { LockedReveal } from '@/components/LockedReveal';
 import { SpicyHandoff } from '@/components/Spicy';
 import { Portrait } from '@/components/Portrait';
@@ -11,7 +10,7 @@ import { Spark } from '@/components/Spark';
 import { TrustBadge } from '@/components/TrustBadge';
 import { PinkGold } from '@/components/PinkGold';
 import { Button } from '@/components/ui/Button';
-import { Chip, Tag } from '@/components/ui/Chip';
+import { Chip } from '@/components/ui/Chip';
 import { HoldButton } from '@/components/ui/HoldButton';
 import { Columns } from '@/components/ui/Columns';
 import { useDesktop } from '@/lib/desktop';
@@ -19,6 +18,7 @@ import { Screen, backToDiscover } from '@/components/ui/Screen';
 import { Sheet } from '@/components/ui/Sheet';
 import { T } from '@/components/ui/T';
 import { ideaOf } from '@/domain/ideas';
+import { IdeaAsk } from '@/components/IdeaAsk';
 import { isLive, isOpen, otherId } from '@/domain/invites';
 import { useReveal } from '@/lib/useReveal';
 import { usePerson, useStore } from '@/state/store';
@@ -102,19 +102,9 @@ export default function ProfileScreen() {
           {person.ideaIds.map((ideaId) => {
             const idea = ideaOf(ideaId);
             return (
-              <Pressable
-                key={ideaId}
-                disabled={!!live}
-                accessibilityRole="button"
-                accessibilityLabel={t('profile.askTo', { name: person.name, idea: idea.title })}
-                onPress={() => router.push({ pathname: '/invite/new', params: { to: person.id, idea: ideaId } })}
-                style={({ pressed }) => [styles.idea, pressed && { borderColor: color.pink }]}
-              >
-                <T style={{ fontSize: 22, lineHeight: 28 }} maxFontSizeMultiplier={1}>{idea.emoji}</T>
-                <T v="bodyBold" style={{ flex: 1 }}>{idea.title}</T>
-                <T v="caption" c={color.textDim}>{t('fold.minutes', { minutes: idea.minutes })}</T>
-                {shared.includes(ideaId) ? <Tag label={t('profile.youToo')} tone={color.gold} /> : !live ? <Feather name="arrow-up-right" size={18} color={color.textMute} /> : null}
-              </Pressable>
+              <IdeaAsk key={ideaId} idea={idea} shared={shared.includes(ideaId)} disabled={!!live}
+                label={t('profile.askTo', { name: person.name, idea: idea.title })}
+                onAsk={() => router.push({ pathname: '/invite/new', params: { to: person.id, idea: ideaId } })} />
             );
           })}
           <Fold title={t('fold.more', { name: person.name })}>
@@ -161,5 +151,4 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   hero: { height: 300, borderRadius: radius.card, overflow: 'hidden', borderWidth: 1, borderColor: color.line, justifyContent: 'flex-end' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  idea: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderColor: color.line, borderRadius: radius.card, backgroundColor: color.surface, paddingHorizontal: space.md, paddingVertical: space.sm, minHeight: 52 },
 });
