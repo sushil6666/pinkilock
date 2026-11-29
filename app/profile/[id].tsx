@@ -28,7 +28,7 @@ import { shown } from '@/lib/report';
 import { answersIn } from '@/domain/answers';
 import { Vouches } from '@/components/Vouches';
 import { RootsLine, RootsMore } from '@/components/Roots';
-import { DesiLine, DesiMore } from '@/components/Desi';
+import { DesiLine, DesiMoments, DesiMore } from '@/components/Desi';
 import { fmtDistance, t } from '@/i18n';
 import { cardKm } from '@/domain/nearby';
 
@@ -95,6 +95,7 @@ export default function ProfileScreen() {
 
         {person.tagline ? <T v="heading">{person.tagline}</T> : null}
         {me && me.id !== person.id ? <Spark me={me} person={person} /> : null}
+        <DesiMoments person={person} />
         {me && me.id !== person.id ? <SpicyHandoff otherId={person.id} name={person.name} route="/profile/[id]" /> : null}
 
         <View style={{ gap: space.sm }}>

@@ -54,29 +54,33 @@ export const STICKERS: Sticker[] = [
 export const STICKERS_MAX = 6;
 export const STICKER_GROUPS: StickerGroup[] = ['food', 'fest', 'home'];
 
-export interface Tribe { id: string; emoji: string; label: string }
+export interface Tribe {
+  id: string; emoji: string; label: string;
+  /** A friendly hello in the tribe's own words, shown when two people share the tribe (D134). */
+  hello: string;
+}
 /** What people call themselves, kindly. Each is a pick; "None" is simply no tribe. */
 export const TRIBES: Tribe[] = [
-  { id: 'bong', emoji: '🐟', label: 'Bong' },
-  { id: 'mallu', emoji: '🌴', label: 'Mallu' },
-  { id: 'tamizh', emoji: '🪷', label: 'Tamizh' },
-  { id: 'telugu', emoji: '🌶️', label: 'Telugu' },
-  { id: 'kannadiga', emoji: '🐘', label: 'Kannadiga' },
-  { id: 'gujju', emoji: '🪁', label: 'Gujju' },
-  { id: 'marathi', emoji: '🚩', label: 'Marathi' },
-  { id: 'punjabi', emoji: '🥁', label: 'Punjabi' },
-  { id: 'odia', emoji: '🛕', label: 'Odia' },
-  { id: 'bihari', emoji: '🌾', label: 'Bihari' },
-  { id: 'up', emoji: '🕌', label: 'UP wale' },
-  { id: 'rajasthani', emoji: '🐪', label: 'Rajasthani' },
-  { id: 'pahadi', emoji: '🏔️', label: 'Pahadi' },
-  { id: 'dilli', emoji: '🚇', label: 'Dilli' },
-  { id: 'bambaiyya', emoji: '🌊', label: 'Bambaiyya' },
-  { id: 'goan', emoji: '🏖️', label: 'Goan' },
-  { id: 'assamese', emoji: '🍃', label: 'Assamese' },
-  { id: 'north_east', emoji: '⛰️', label: 'North East' },
-  { id: 'kashmiri', emoji: '❄️', label: 'Kashmiri' },
-  { id: 'desi_abroad', emoji: '✈️', label: 'Desi abroad' },
+  { id: 'bong', emoji: '🐟', label: 'Bong' , hello: 'Ki khobor?' },
+  { id: 'mallu', emoji: '🌴', label: 'Mallu' , hello: 'Sukhamano?' },
+  { id: 'tamizh', emoji: '🪷', label: 'Tamizh' , hello: 'Vanakkam! Eppadi irukeenga?' },
+  { id: 'telugu', emoji: '🌶️', label: 'Telugu' , hello: 'Ela unnaru?' },
+  { id: 'kannadiga', emoji: '🐘', label: 'Kannadiga' , hello: 'Hegiddira?' },
+  { id: 'gujju', emoji: '🪁', label: 'Gujju' , hello: 'Kem cho?' },
+  { id: 'marathi', emoji: '🚩', label: 'Marathi' , hello: 'Kasa kay?' },
+  { id: 'punjabi', emoji: '🥁', label: 'Punjabi' , hello: 'Ki haal chaal?' },
+  { id: 'odia', emoji: '🛕', label: 'Odia' , hello: 'Kemiti achha?' },
+  { id: 'bihari', emoji: '🌾', label: 'Bihari' , hello: 'Ka haal ba?' },
+  { id: 'up', emoji: '🕌', label: 'UP wale' , hello: 'Aur batao, kaise ho?' },
+  { id: 'rajasthani', emoji: '🐪', label: 'Rajasthani' , hello: 'Khamma ghani!' },
+  { id: 'pahadi', emoji: '🏔️', label: 'Pahadi' , hello: 'Kas chha?' },
+  { id: 'dilli', emoji: '🚇', label: 'Dilli' , hello: 'Aur bhai, kya scene?' },
+  { id: 'bambaiyya', emoji: '🌊', label: 'Bambaiyya' , hello: 'Kya bolta, bhidu?' },
+  { id: 'goan', emoji: '🏖️', label: 'Goan' , hello: 'Kitem khobor?' },
+  { id: 'assamese', emoji: '🍃', label: 'Assamese' , hello: 'Kene asa?' },
+  { id: 'north_east', emoji: '⛰️', label: 'North East' , hello: 'Hello from the hills!' },
+  { id: 'kashmiri', emoji: '❄️', label: 'Kashmiri' , hello: 'Vaaray chhiv?' },
+  { id: 'desi_abroad', emoji: '✈️', label: 'Desi abroad' , hello: 'Ghar ki yaad aati hai?' },
 ];
 
 /** Six quick pairs. The words are in `desi.picks` (i18n); here only the ids. */
@@ -148,6 +152,37 @@ export function samePicks(mine: CardDesi | null | undefined, theirs: CardDesi | 
 export function desiScore(mine: MyDesi | null | undefined, theirs: CardDesi | null | undefined): number {
   if (!mine || !theirs) return 0;
   return Math.min(sharedStickers(mine, theirs).length, 3) + (mine.prefTribe === 'first' && !!mine.tribe && mine.tribe === theirs.tribe ? 2 : 0);
+}
+
+/**
+ * The desi vibe quiz (D134): five quick questions, each answer one sticker. The result is a set of
+ * stickers to start from (the person still saves them) and a vibe name from the group most picked.
+ * The question words are in `desi.quiz` (i18n); the answers show the sticker itself.
+ */
+export const QUIZ = [
+  { id: 'morning', options: ['chai', 'filter_coffee', 'paratha', 'gully_cricket'] },
+  { id: 'plate', options: ['biryani', 'momos', 'maach', 'sadhya', 'street_food', 'mom_food'] },
+  { id: 'fest', options: ['diwali', 'pujo', 'onam', 'eid', 'christmas', 'garba', 'lohri', 'pongal', 'bihu'] },
+  { id: 'home', options: ['small_town', 'metro_kid', 'joint_family', 'desi_abroad'] },
+  { id: 'night', options: ['regional_cinema', 'old_songs', 'mango', 'mother_tongue'] },
+] as const;
+export type QuizId = (typeof QUIZ)[number]['id'];
+
+/** The stickers and the vibe name ('food' | 'fest' | 'home') for a set of answers (null = skipped). */
+export function quizResult(answers: (string | null)[]): { stickers: string[]; vibe: StickerGroup | null } {
+  const stickers = [...new Set(QUIZ.flatMap((q, i) => {
+    const a = answers[i];
+    return a && (q.options as readonly string[]).includes(a) ? [a] : [];
+  }))].slice(0, STICKERS_MAX);
+  const count = (g: StickerGroup) => stickers.filter((s) => stickerOf(s)?.group === g).length;
+  const best = STICKER_GROUPS.reduce<StickerGroup | null>((b, g) => (count(g) > (b ? count(b) : 0) ? g : b), null);
+  return { stickers, vibe: best };
+}
+
+/** The hello for two people of the same tribe, or null. */
+export function sharedHello(mine: CardDesi | null | undefined, theirs: CardDesi | null | undefined): Tribe | null {
+  const tribe = tribeOf(theirs?.tribe);
+  return tribe && mine?.tribe === tribe.id ? tribe : null;
 }
 
 /** [desi, error code or ''] for checkDesi and save_desi (tests/db/desi.sql). */

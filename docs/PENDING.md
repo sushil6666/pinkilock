@@ -41,7 +41,8 @@ merge, **Supabase deploy** and **Web deploy** run on their own; check they go gr
 - [x] **#116** Reviewer polish, part 2. Merged 2026-11-28.
 - [x] **#117** Website ending (D131): big italic wordmark, QR close, Cosmic match section. Merged 2026-11-28.
 - [x] **#118** Roots: religion (required), community, languages and home state for matching (D132). Merged 2026-11-29.
-- [ ] **#119** Desi vibe: tribe, vibe stickers and this or that (D133). Next.
+- [x] **#119** Desi vibe: tribe, vibe stickers and this or that (D133), and idea descriptions on cards. Merged 2026-11-29.
+- [ ] **#120** Desi vibe part 2: hello from home, festival buddies, desi vibe quiz (D134). Next.
 
 New PRs from Claude threads get added here.
 
@@ -214,6 +215,9 @@ One lawyer can take all of the legal briefs together. Each item's full question 
 
 - [ ] **Desi vibe lists (D133).** A few Gen Z users from different states read the tribes and
       stickers in `src/domain/desi.ts` and say which feel off or are missing; a thread changes both copies.
+      The same people check each tribe's `hello` (D134), which were written from memory.
+- [ ] **Lunar festival dates (D134).** Someone confirms the 2027 dates of Durga Puja, Onam, Eid,
+      Diwali, Holi and Navratri; a thread then adds them to `src/domain/festivals.ts` with per-year days.
 - [ ] **Roots lists (D132).** Someone from each region reads the communities in
       `src/domain/roots.ts` (and the same list in the roots migration) and says what is missing or
       named wrongly; a thread adds rows in a new migration.

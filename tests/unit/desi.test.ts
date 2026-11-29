@@ -8,7 +8,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { AppError } from '../../src/domain/errors';
-import { DESI_CASES, PICKS, STICKERS, STICKER_GROUPS, TRIBES, checkDesi, desiScore, emptyDesi, samePicks, sharedStickers, type CardDesi } from '../../src/domain/desi';
+import { DESI_CASES, PICKS, QUIZ, STICKERS, STICKER_GROUPS, TRIBES, checkDesi, desiScore, emptyDesi, quizResult, samePicks, sharedHello, sharedStickers, type CardDesi } from '../../src/domain/desi';
 import { en } from '../../src/i18n/en';
 
 const ROOT = join(__dirname, '..', '..');
@@ -66,4 +66,30 @@ test('the SQL copy of the shared tables is up to date', () => {
   if (process.env.UPDATE_CASES) writeFileSync(file, want);
   assert.ok(existsSync(file), 'tests/db/desi_cases.sql is missing: UPDATE_CASES=1 npm run test:unit');
   assert.equal(readFileSync(file, 'utf8'), want, 'tests/db/desi_cases.sql is stale: UPDATE_CASES=1 npm run test:unit');
+});
+
+test('every tribe has a hello, and the quiz offers only real stickers (D134)', () => {
+  for (const tr of TRIBES) assert.ok(tr.hello.trim().length > 2, `${tr.id} has a hello`);
+  const ids = new Set(STICKERS.map((s) => s.id));
+  for (const q of QUIZ) {
+    assert.ok(q.options.length >= 4, `${q.id} has at least four answers`);
+    for (const o of q.options) assert.ok(ids.has(o), `${o} is a sticker`);
+    assert.ok(en.desi.quiz.q[q.id], `${q.id} has words`);
+  }
+});
+
+test('the quiz result: stickers from the answers, the vibe from the most picked group', () => {
+  assert.deepEqual(quizResult([null, null, null, null, null]), { stickers: [], vibe: null });
+  assert.deepEqual(quizResult(['chai', 'biryani', 'pujo', 'metro_kid', 'mango']), { stickers: ['chai', 'biryani', 'pujo', 'metro_kid', 'mango'], vibe: 'food' });
+  assert.deepEqual(quizResult(['gully_cricket', null, 'onam', 'small_town', 'old_songs']).vibe, 'home');
+  assert.deepEqual(quizResult(['biryani', 'chai', null, null, null]).stickers, [], 'an answer from another question does not count');
+  assert.ok(checkDesi({ ...emptyDesi(), stickers: quizResult(['paratha', 'sadhya', 'garba', 'desi_abroad', 'regional_cinema']).stickers }) === undefined);
+});
+
+test('the hello shows only for the same tribe', () => {
+  const a = { ...emptyDesi(), tribe: 'bong' }, b = { ...emptyDesi(), tribe: 'bong' }, c = { ...emptyDesi(), tribe: 'mallu' };
+  assert.equal(sharedHello(a, b)?.hello, 'Ki khobor?');
+  assert.equal(sharedHello(a, c), null);
+  assert.equal(sharedHello(null, b), null);
+  assert.equal(sharedHello(emptyDesi(), emptyDesi()), null);
 });

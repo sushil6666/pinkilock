@@ -135,8 +135,11 @@ someone, and delete their account, on both platforms, against the production pro
   you matched with, for fun and tradition, private birth details, never in Discover or a Trust Score.
 - [x] **Desi vibe** (D133): find your people the Gen Z way: a tribe pill (Bong, Mallu, Gujju...),
   vibe stickers (food, festivals, home vibes) with a gold "Vibe match", and this or that ("3 of 4
-  same picks"). Culture, not caste: it never hides anyone. Next ideas: a slang greeting per
-  language on the shared-language chip, festival meetups per tribe, a "desi vibe" quiz.
+  same picks"). Culture, not caste: it never hides anyone.
+- [x] **Desi vibe, part 2** (D134): a hello from home for the same tribe ("Ki khobor?"), festival
+  buddies while Christmas, Lohri, Pongal or Bihu is on (both have its sticker; asks to a festival
+  plan), and a five-question desi vibe quiz that fills your stickers. Next: lunar-date festivals
+  (Pujo, Onam, Eid, Diwali, Holi, Navratri) once their dates per year are checked.
 - [x] **Roots** (D132): religion (required), community from a list or "Prefer not to say",
   languages I speak, home state and hometown, on the card with a "You both speak ..." chip, and
   Discover choices (Anyone, First, Only) for religion, community and language. Needs the lawyer's

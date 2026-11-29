@@ -31,7 +31,7 @@ import { Vouches } from '@/components/Vouches';
 import { fmtDistance, t } from '@/i18n';
 import { cardKm } from '@/domain/nearby';
 import { RootsLine, RootsMore } from '@/components/Roots';
-import { DesiLine, DesiMore } from '@/components/Desi';
+import { DesiLine, DesiMoments, DesiMore } from '@/components/Desi';
 import { NO_PREFS, rootsAllow } from '@/domain/roots';
 
 export default function Discover() {
@@ -135,6 +135,7 @@ export default function Discover() {
         {person.tagline ? <T v="heading">{person.tagline}</T> : null}
         </>} right={<>
         <Spark me={me} person={person} />
+        <DesiMoments person={person} />
 
         <View style={{ gap: space.sm }}>
           <T v="label" c={color.textDim}>{t('discover.upFor')}</T>
